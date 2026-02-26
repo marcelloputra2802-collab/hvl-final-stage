@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Background circle -->
+  <circle cx="256" cy="256" r="256" fill="#030608"/>
+  <!-- Outer ring gold -->
+  <circle cx="256" cy="256" r="248" fill="none" stroke="#d4a012" stroke-width="6"/>
+  <!-- Inner ring -->
+  <circle cx="256" cy="256" r="220" fill="none" stroke="rgba(212,160,18,0.3)" stroke-width="2"/>
+
+  <!-- Ocean glow bottom -->
+  <radialGradient id="ocean" cx="50%" cy="100%" r="60%">
+    <stop offset="0%" stop-color="#0d5a8a" stop-opacity="0.6"/>
+    <stop offset="100%" stop-color="#030608" stop-opacity="0"/>
+  </radialGradient>
+  <circle cx="256" cy="256" r="248" fill="url(#ocean)"/>
+
+  <!-- Lightning bolt left -->
+  <polygon points="180,120 160,260 200,260 170,390 230,230 190,230 220,120" 
+           fill="#00e5ff" opacity="0.25"/>
+  <!-- Lightning bolt right -->
+  <polygon points="332,120 312,260 352,260 322,390 382,230 342,230 372,120" 
+           fill="#00e5ff" opacity="0.25"/>
+
+  <!-- Skull head -->
+  <ellipse cx="256" cy="210" rx="90" ry="85" fill="#f0e8d0"/>
+  <!-- Skull jaw -->
+  <rect x="200" y="268" width="112" height="45" rx="8" fill="#f0e8d0"/>
+  <!-- Jaw teeth gaps -->
+  <rect x="218" y="278" width="14" height="28" rx="3" fill="#030608"/>
+  <rect x="242" y="278" width="14" height="28" rx="3" fill="#030608"/>
+  <rect x="266" y="278" width="14" height="28" rx="3" fill="#030608"/>
+  <rect x="290" y="278" width="14" height="28" rx="3" fill="#030608"/>
+  <!-- Eye sockets -->
+  <ellipse cx="222" cy="205" rx="26" ry="28" fill="#030608"/>
+  <ellipse cx="290" cy="205" rx="26" ry="28" fill="#030608"/>
+  <!-- Nose -->
+  <path d="M248 240 L262 240 L256 252 Z" fill="#030608"/>
+  <!-- Skull shine -->
+  <ellipse cx="238" cy="175" rx="18" ry="12" fill="rgba(255,255,255,0.12)" transform="rotate(-20 238 175)"/>
+
+  <!-- Crossed bones -->
+  <!-- Bone 1 -->
+  <line x1="130" y1="360" x2="382" y2="380" stroke="#f0e8d0" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="130" cy="360" r="12" fill="#f0e8d0"/>
+  <circle cx="118" cy="350" r="9" fill="#f0e8d0"/>
+  <circle cx="140" cy="372" r="9" fill="#f0e8d0"/>
+  <circle cx="382" cy="380" r="12" fill="#f0e8d0"/>
+  <circle cx="370" cy="368" r="9" fill="#f0e8d0"/>
+  <circle cx="394" cy="392" r="9" fill="#f0e8d0"/>
+  <!-- Bone 2 -->
+  <line x1="382" y1="355" x2="130" y2="385" stroke="#f0e8d0" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="382" cy="355" r="12" fill="#f0e8d0"/>
+  <circle cx="370" cy="345" r="9" fill="#f0e8d0"/>
+  <circle cx="394" cy="367" r="9" fill="#f0e8d0"/>
+  <circle cx="130" cy="385" r="12" fill="#f0e8d0"/>
+  <circle cx="118" cy="375" r="9" fill="#f0e8d0"/>
+  <circle cx="142" cy="397" r="9" fill="#f0e8d0"/>
+
+  <!-- Volt symbol on forehead -->
+  <polygon points="256,148 245,175 258,175 247,202 270,168 256,168 265,148" fill="#d4a012"/>
+
+  <!-- Bottom text arc (simplified as straight) -->
+  <text x="256" y="470" text-anchor="middle" 
+        font-family="Georgia,serif" font-size="22" font-weight="bold"
+        fill="#d4a012" letter-spacing="3">HVL PIRATES</text>
+  <text x="256" y="492" text-anchor="middle"
+        font-family="Georgia,serif" font-size="13"
+        fill="rgba(0,229,255,0.7)" letter-spacing="4">ELEKTRO ITS</text>
+</svg>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HVL Pirates — Offline</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:#030608;
+    min-height:100vh;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    font-family:'Courier New',monospace;
+    color:#f0e8d0;text-align:center;padding:24px;
+  }
+  .skull{font-size:80px;margin-bottom:16px;animation:float 3s ease-in-out infinite;}
+  @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+  h1{font-size:clamp(28px,8vw,56px);color:#d4a012;letter-spacing:4px;
+     text-shadow:2px 2px 0 #7a2e0a;margin-bottom:8px;}
+  .sub{font-size:13px;letter-spacing:6px;color:#00e5ff;margin-bottom:32px;}
+  .box{
+    max-width:400px;border:1px solid rgba(212,160,18,0.3);
+    background:rgba(28,16,5,0.9);padding:24px;margin-bottom:28px;
+    border-top:3px solid #d4a012;
+  }
+  .box p{font-size:13px;line-height:1.8;color:#e8d8b0;}
+  .box strong{color:#f0c030;}
+  .retry{
+    font-size:16px;letter-spacing:3px;
+    background:linear-gradient(135deg,#7a2e0a,#902010);
+    color:#f0c030;border:2px solid #d4a012;
+    padding:14px 36px;cursor:pointer;transition:all .3s;
+  }
+  .retry:hover{box-shadow:0 0 30px rgba(212,160,18,.4);}
+  .volt{font-size:10px;letter-spacing:5px;color:rgba(0,229,255,.5);margin-top:24px;}
+</style>
+</head>
+<body>
+  <div class="skull">☠</div>
+  <h1>HVL PIRATES</h1>
+  <div class="sub">⚡ KONEKSI TERPUTUS ⚡</div>
+  <div class="box">
+    <p>
+      <strong>Sinyal terputus, Kapten!</strong><br><br>
+      SHADOW GRID tampaknya telah memblokir jaringan. 
+      Kapal tidak dapat terhubung ke server koordinat.<br><br>
+      Pastikan koneksi internet aktif, lalu coba lagi. 
+      <strong>Progress kamu tersimpan aman di perangkat.</strong>
+    </p>
+  </div>
+  <button class="retry" onclick="location.reload()">⚓ COBA LAGI</button>
+  <div class="volt">HVL PIRATES · TEKNIK ELEKTRO ITS</div>
+</body>
+</html>

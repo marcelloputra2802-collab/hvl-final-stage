@@ -1,0 +1,2157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#d4a012">
+<meta name="description" content="Scavenger hunt + teka-teki fisika elektro di kampus Teknik Elektro ITS">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HVL Pirates">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<title>HVL PIRATES — Operation Thundervolt | Teknik Elektro ITS</title>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Bebas+Neue&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════════
+   HVL PIRATES — OPERATION THUNDERVOLT
+   Teknik Elektro ITS × High Voltage Lab
+   Tema: Bajak laut bertemu kampus Elektro
+════════════════════════════════════════════════ */
+:root{
+  --void:#030608;
+  --deep:#070e14;
+  --navy:#0a1520;
+  --plank:#1c1005;
+  --gold:#d4a012;
+  --gold2:#f0c030;
+  --rust:#7a2e0a;
+  --amber:#c07808;
+  --rope:#8a6535;
+  --bone:#e8d8b0;
+  --skull:#f0e8d0;
+  --volt:#00e5ff;
+  --volt2:#80fff8;
+  --thunder:#0d5a8a;
+  --green:#0a4220;
+  --greenl:#18c050;
+  --red:#8a0f0f;
+  --redl:#e03030;
+  --zonk:#3d0a28;
+  --zonkl:#d020a0;
+  --purple:#5a0a8a;
+  --purpll:#a050ff;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--void);
+  font-family:'Courier Prime',monospace;
+  min-height:100vh;overflow-x:hidden;
+  cursor:default;
+}
+
+/* Ocean + lightning atmosphere */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 120% 50% at 50% 110%, rgba(0,100,150,0.25) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 15% 60%, rgba(122,46,10,0.07) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 30% at 85% 25%, rgba(212,160,18,0.04) 0%, transparent 50%),
+    repeating-linear-gradient(90deg,transparent 0,transparent 100px,rgba(0,229,255,0.008) 100px,rgba(0,229,255,0.008) 101px),
+    repeating-linear-gradient(0deg,transparent 0,transparent 100px,rgba(0,229,255,0.006) 100px,rgba(0,229,255,0.006) 101px);
+  pointer-events:none;
+  animation:seaPulse 10s ease-in-out infinite;
+}
+@keyframes seaPulse{0%,100%{opacity:1;}50%{opacity:0.75;}}
+
+/* CRT scanlines */
+body::after{
+  content:'';position:fixed;inset:0;z-index:9999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.07) 3px,rgba(0,0,0,0.07) 4px);
+  pointer-events:none;
+}
+
+/* ════ GLOBAL ELEMENTS ════ */
+.screen{display:none;position:relative;z-index:2;}
+.screen.active{display:block;}
+
+/* HUD bar */
+#hud{
+  position:fixed;top:0;left:0;right:0;z-index:800;
+  background:linear-gradient(to right,rgba(7,14,20,0.97),rgba(3,6,8,0.97),rgba(7,14,20,0.97));
+  border-bottom:1px solid rgba(212,160,18,0.25);
+  display:none;
+  padding:0 16px;height:50px;
+  align-items:center;justify-content:space-between;gap:12px;
+}
+#hud.show{display:flex;}
+.hud-logo{
+  font-family:'Pirata One',serif;color:var(--gold);
+  font-size:18px;letter-spacing:2px;white-space:nowrap;
+  text-shadow:0 0 20px rgba(212,160,18,0.4);
+}
+.hud-logo span{color:var(--volt);font-size:13px;vertical-align:middle;margin-left:6px;}
+.hud-timer{
+  font-family:'VT323',monospace;font-size:28px;
+  letter-spacing:3px;color:var(--volt);
+  text-shadow:0 0 15px rgba(0,229,255,0.6);
+  transition:color 0.3s;
+}
+.hud-timer.warn{color:#ffb020;text-shadow:0 0 15px rgba(255,176,32,0.7);}
+.hud-timer.danger{color:var(--redl);text-shadow:0 0 15px rgba(224,48,48,0.8);animation:blink 0.6s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.hud-score{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:12px;letter-spacing:2px;
+  color:var(--bone);opacity:0.7;
+  text-align:right;white-space:nowrap;
+}
+.hud-phase{
+  font-family:'Bebas Neue',sans-serif;font-size:10px;
+  letter-spacing:3px;color:var(--amber);
+  border:1px solid rgba(192,120,8,0.4);
+  padding:3px 10px;white-space:nowrap;
+}
+
+/* Toast */
+#toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(120px);
+  background:rgba(7,14,20,0.98);
+  border:1px solid var(--gold);
+  font-family:'Bebas Neue',sans-serif;
+  letter-spacing:2px;font-size:13px;
+  color:var(--skull);padding:12px 24px;
+  z-index:2000;transition:transform 0.35s;
+  max-width:480px;text-align:center;
+  box-shadow:0 8px 30px rgba(0,0,0,0.6);
+}
+#toast.show{transform:translateX(-50%) translateY(0);}
+#toast.err{border-color:var(--redl);color:var(--redl);}
+#toast.zonk{border-color:var(--zonkl);color:var(--zonkl);}
+#toast.ok{border-color:var(--greenl);color:var(--greenl);}
+
+/* ════ INTRO SCREEN ════ */
+#intro{
+  min-height:100vh;padding:40px 20px;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;
+}
+.i-eyebrow{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:10px;letter-spacing:7px;
+  color:var(--volt);margin-bottom:16px;
+  border:1px solid rgba(0,229,255,0.25);
+  padding:4px 20px;
+  animation:voltPulse 2s infinite;
+}
+@keyframes voltPulse{0%,100%{box-shadow:none;}50%{box-shadow:0 0 16px rgba(0,229,255,0.3);}}
+.i-skull{
+  font-size:90px;margin-bottom:12px;
+  filter:drop-shadow(0 0 30px rgba(212,160,18,0.5));
+  animation:float 4s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-14px);}}
+.i-title{
+  font-family:'Pirata One',serif;
+  font-size:clamp(56px,11vw,110px);
+  color:var(--gold2);letter-spacing:4px;line-height:0.85;
+  text-shadow:3px 3px 0 var(--rust),6px 6px 0 rgba(122,46,10,0.4),0 0 80px rgba(212,160,18,0.3);
+  margin-bottom:6px;
+}
+.i-sub{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(14px,3vw,24px);
+  color:var(--volt);letter-spacing:8px;
+  text-shadow:0 0 20px rgba(0,229,255,0.4);
+  margin-bottom:4px;
+}
+.i-dept{
+  font-family:'Courier Prime',monospace;
+  font-size:12px;color:var(--rope);letter-spacing:2px;
+  font-style:italic;margin-bottom:36px;
+}
+
+/* Lore box */
+.lore{
+  max-width:700px;
+  background:rgba(28,16,5,0.92);
+  border:1px solid rgba(212,160,18,0.2);
+  border-top:3px solid var(--gold);
+  padding:24px 28px;text-align:left;
+  margin-bottom:28px;position:relative;
+}
+.lore::before{
+  content:'📜';position:absolute;
+  top:-16px;left:18px;font-size:26px;
+}
+.lore-label{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:9px;letter-spacing:5px;
+  color:var(--gold);margin-bottom:14px;
+}
+.lore-text{
+  font-size:13px;color:var(--skull);
+  line-height:1.9;
+  border-left:2px solid var(--rust);
+  padding-left:14px;
+}
+.lore-text strong{color:var(--gold2);}
+.lore-text em{color:var(--volt);}
+.lore-text .location{
+  color:var(--gold2);font-weight:700;
+  background:rgba(212,160,18,0.08);
+  padding:0 4px;
+}
+
+/* Warning box */
+.warning-box{
+  max-width:700px;width:100%;
+  border:1px solid rgba(208,32,160,0.4);
+  background:rgba(61,10,40,0.5);
+  padding:14px 20px;margin-bottom:28px;
+  font-size:12px;color:rgba(208,32,160,0.9);
+  line-height:1.7;text-align:left;
+}
+.warning-box::before{content:'⚡ PERINGATAN KHUSUS: ';font-family:'Bebas Neue',sans-serif;letter-spacing:2px;}
+
+/* Crew manifest */
+.manifest{
+  max-width:700px;width:100%;
+  background:rgba(10,14,20,0.9);
+  border:1px solid rgba(138,101,53,0.25);
+  padding:20px;margin-bottom:28px;
+}
+.manifest-title{
+  font-family:'Pirata One',serif;font-size:16px;
+  color:var(--gold);letter-spacing:2px;
+  text-align:center;margin-bottom:16px;
+  padding-bottom:10px;
+  border-bottom:1px solid rgba(138,101,53,0.2);
+}
+.crew-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+  gap:8px;
+}
+.crew-item{
+  border:1px solid rgba(138,101,53,0.2);
+  background:rgba(7,14,20,0.7);
+  padding:10px 12px;
+  transition:border-color 0.2s;
+}
+.crew-item:hover{border-color:rgba(212,160,18,0.4);}
+.crew-item.is-zonk{
+  border-color:rgba(208,32,160,0.25);
+  background:rgba(61,10,40,0.3);
+}
+.ci-num{font-family:'Bebas Neue',sans-serif;font-size:9px;letter-spacing:2px;color:var(--rust);margin-bottom:3px;}
+.ci-name{font-family:'Bebas Neue',sans-serif;font-size:15px;color:var(--skull);letter-spacing:1px;}
+.ci-rank{font-size:9px;color:var(--rope);opacity:0.65;margin-top:3px;letter-spacing:0.5px;}
+.is-zonk .ci-rank{color:var(--zonkl);opacity:0.8;}
+
+.start-btn{
+  font-family:'Pirata One',serif;font-size:22px;
+  letter-spacing:3px;color:var(--gold2);
+  background:linear-gradient(135deg,var(--rust),#902010);
+  border:2px solid var(--gold);
+  padding:16px 52px;cursor:pointer;
+  box-shadow:0 0 40px rgba(212,160,18,0.2),0 8px 24px rgba(0,0,0,0.5);
+  transition:all 0.3s;
+}
+.start-btn:hover{
+  box-shadow:0 0 60px rgba(212,160,18,0.4),0 10px 30px rgba(0,0,0,0.6);
+  transform:translateY(-2px);
+}
+
+/* ════ PHASE SCREEN ════ */
+#phase{
+  min-height:100vh;
+  padding:58px 16px 60px;
+}
+.ph-wrap{max-width:1080px;margin:0 auto;}
+
+/* Phase banner */
+.ph-banner{
+  background:linear-gradient(135deg,rgba(28,16,5,0.95),rgba(10,21,32,0.95));
+  border:1px solid rgba(212,160,18,0.2);
+  border-left:4px solid var(--gold);
+  padding:20px 24px;margin-bottom:24px;
+}
+.ph-eyebrow{
+  font-family:'Bebas Neue',sans-serif;font-size:9px;
+  letter-spacing:6px;color:var(--volt);margin-bottom:6px;
+}
+.ph-title{
+  font-family:'Pirata One',serif;
+  font-size:clamp(26px,5vw,44px);
+  color:var(--gold2);letter-spacing:2px;
+  text-shadow:2px 2px 0 var(--rust);
+  margin-bottom:8px;line-height:1;
+}
+.ph-drama{
+  font-size:12px;color:var(--bone);line-height:1.75;
+  font-style:italic;
+  border-top:1px solid rgba(138,101,53,0.2);
+  padding-top:10px;margin-top:8px;
+}
+.ph-drama strong{color:var(--gold2);font-style:normal;}
+.ph-drama em{color:var(--volt);}
+.ph-instr{
+  margin-top:10px;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:10px;letter-spacing:3px;
+  color:var(--amber);
+  border:1px solid rgba(192,120,8,0.3);
+  padding:5px 12px;display:inline-block;
+}
+
+/* Phase steps */
+.ph-steps{
+  display:flex;gap:5px;margin-bottom:24px;
+}
+.ph-step{width:50px;height:4px;background:rgba(255,255,255,0.07);transition:background 0.4s;}
+.ph-step.done{background:var(--gold);}
+.ph-step.active{background:var(--volt);box-shadow:0 0 8px rgba(0,229,255,0.4);}
+
+/* Crew cards */
+.cards-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(290px,1fr));
+  gap:14px;margin-bottom:28px;
+}
+
+.card{
+  background:rgba(7,12,18,0.95);
+  border:1px solid rgba(138,101,53,0.25);
+  border-top:3px solid var(--gold);
+  transition:all 0.25s;cursor:pointer;
+  position:relative;overflow:hidden;
+}
+.card:hover{
+  border-color:rgba(212,160,18,0.45);
+  box-shadow:0 6px 28px rgba(0,0,0,0.5),0 0 16px rgba(212,160,18,0.07);
+  transform:translateY(-2px);
+}
+.card.done{border-top-color:var(--greenl);}
+.card.is-zonk{border-top-color:var(--zonkl);background:rgba(18,5,14,0.97);}
+.card.locked{opacity:0.35;pointer-events:none;filter:grayscale(0.8);}
+.card::after{
+  content:'⚓';position:absolute;right:-8px;bottom:-8px;
+  font-size:50px;opacity:0.025;pointer-events:none;
+}
+.card.is-zonk::after{content:'💀';}
+
+.card-head{
+  padding:13px 14px 10px;
+  border-bottom:1px solid rgba(138,101,53,0.15);
+  display:flex;justify-content:space-between;align-items:flex-start;gap:8px;
+}
+.ch-left{}
+.ch-num{font-family:'Bebas Neue',sans-serif;font-size:9px;letter-spacing:2px;color:var(--rust);margin-bottom:2px;}
+.ch-name{font-family:'Pirata One',serif;font-size:17px;color:var(--skull);letter-spacing:1px;line-height:1;}
+.ch-rank{font-size:9px;color:var(--rope);opacity:0.6;margin-top:3px;}
+.card.is-zonk .ch-rank{color:var(--zonkl);opacity:0.85;}
+
+.ch-badge{
+  font-family:'Bebas Neue',sans-serif;font-size:8px;
+  letter-spacing:2px;padding:3px 7px;border:1px solid;
+  white-space:nowrap;flex-shrink:0;
+}
+.b-active{color:var(--volt);border-color:rgba(0,229,255,0.5);}
+.b-done{color:var(--greenl);border-color:rgba(24,192,80,0.5);}
+.b-zonk{color:var(--zonkl);border-color:rgba(208,32,160,0.5);animation:blink2 2s infinite;}
+@keyframes blink2{0%,100%{opacity:1;}50%{opacity:0.5;}}
+.b-locked{color:rgba(255,255,255,0.18);border-color:rgba(255,255,255,0.1);}
+.b-phase2{color:var(--amber);border-color:rgba(192,120,8,0.4);}
+
+.card-body{padding:10px 14px 14px;}
+.cb-name-row{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:11px;letter-spacing:3px;
+  color:var(--rope);margin-bottom:7px;
+  min-height:16px;
+}
+.mini-slots{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;}
+.ms{
+  width:26px;height:30px;
+  border:1px solid rgba(138,101,53,0.35);
+  background:rgba(3,6,8,0.8);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:15px;color:rgba(138,101,53,0.25);
+  transition:all 0.3s;
+}
+.ms.lit{color:var(--gold);border-color:rgba(212,160,18,0.45);background:rgba(212,160,18,0.04);}
+.ms.done{color:var(--greenl);border-color:rgba(24,192,80,0.4);}
+.ms.zonk{color:var(--zonkl);border-color:rgba(208,32,160,0.35);}
+
+.open-btn{
+  width:100%;font-family:'Bebas Neue',sans-serif;
+  letter-spacing:3px;font-size:13px;
+  background:rgba(212,160,18,0.07);color:var(--gold);
+  border:1px solid rgba(212,160,18,0.25);
+  padding:9px;cursor:pointer;transition:all 0.2s;
+}
+.open-btn:hover{background:rgba(212,160,18,0.15);border-color:var(--gold);}
+.card.done .open-btn{color:var(--greenl);border-color:rgba(24,192,80,0.25);background:rgba(24,192,80,0.04);}
+.card.is-zonk .open-btn{color:var(--zonkl);border-color:rgba(208,32,160,0.25);}
+
+/* Phase next */
+.ph-foot{text-align:center;margin-top:16px;}
+.ph-next{
+  font-family:'Pirata One',serif;font-size:17px;
+  letter-spacing:2px;color:var(--volt2);
+  background:linear-gradient(135deg,rgba(13,90,138,0.8),rgba(7,14,20,0.9));
+  border:1px solid rgba(0,229,255,0.4);
+  padding:13px 36px;cursor:pointer;
+  transition:all 0.3s;
+  box-shadow:0 0 20px rgba(0,229,255,0.1);
+}
+.ph-next:hover{box-shadow:0 0 40px rgba(0,229,255,0.25);transform:translateY(-2px);}
+.ph-next:disabled{opacity:0.25;cursor:not-allowed;transform:none;box-shadow:none;}
+
+/* ════ MODAL ════ */
+#modal{
+  display:none;position:fixed;inset:0;
+  z-index:600;background:rgba(3,6,8,0.97);
+  overflow-y:auto;padding:56px 14px 40px;
+  animation:mIn 0.3s ease;
+}
+@keyframes mIn{from{opacity:0;transform:scale(0.96);}to{opacity:1;transform:scale(1);}}
+#modal.open{display:block;}
+.modal-close{
+  position:fixed;top:55px;right:14px;
+  font-family:'Bebas Neue',sans-serif;
+  letter-spacing:2px;font-size:12px;
+  color:var(--rope);background:rgba(28,16,5,0.95);
+  border:1px solid rgba(138,101,53,0.35);
+  padding:7px 14px;cursor:pointer;z-index:601;
+  transition:all 0.2s;
+}
+.modal-close:hover{color:var(--skull);}
+.modal-inner{max-width:740px;margin:0 auto;}
+
+/* Parchment */
+.parch{
+  position:relative;overflow:hidden;
+  animation:mIn 0.4s ease;
+  box-shadow:0 20px 60px rgba(0,0,0,0.8),0 0 0 1px rgba(138,101,53,0.3);
+}
+.parch.normal{background:linear-gradient(160deg,#f2e6bc 0%,#e8d8a0 50%,#e0cc8c 100%);}
+.parch.zonk{background:linear-gradient(160deg,#1e0818 0%,#130510 60%,#0a0308 100%);}
+
+/* Parchment texture */
+.parch::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+  pointer-events:none;
+}
+/* Watermark */
+.parch.normal::after{
+  content:'☠ HVL ☠';position:absolute;
+  top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);
+  font-family:'Pirata One',serif;font-size:80px;
+  letter-spacing:8px;color:rgba(122,74,10,0.055);
+  pointer-events:none;white-space:nowrap;
+}
+.parch.zonk::after{
+  content:'⚡ ZONK ⚡';position:absolute;
+  top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);
+  font-family:'Pirata One',serif;font-size:70px;
+  letter-spacing:6px;color:rgba(208,32,160,0.07);
+  pointer-events:none;white-space:nowrap;
+}
+
+.pi{padding:30px 26px;position:relative;z-index:1;}
+
+/* Parch header */
+.parch-flag{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.parch-seal{
+  width:56px;height:56px;border-radius:50%;
+  border:3px solid rgba(122,92,46,0.6);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;background:rgba(122,92,46,0.1);
+}
+.zonk .parch-seal{border-color:rgba(208,32,160,0.4);background:rgba(61,10,40,0.3);}
+.parch-class{
+  font-family:'Bebas Neue',sans-serif;font-size:12px;
+  letter-spacing:3px;border:2px solid;
+  padding:4px 12px;
+}
+.normal .parch-class{border-color:var(--rust);color:var(--rust);}
+.zonk .parch-class{border-color:var(--zonkl);color:var(--zonkl);}
+
+.phr1{border:none;border-top:2px solid rgba(74,48,10,0.7);margin:0 0 3px;}
+.phr2{border:none;border-top:1px solid rgba(74,48,10,0.3);margin:0 0 18px;}
+.zonk .phr1{border-top-color:rgba(208,32,160,0.4);}
+.zonk .phr2{border-top-color:rgba(208,32,160,0.2);}
+
+.parch-meta{
+  display:flex;gap:18px;flex-wrap:wrap;
+  font-family:'Bebas Neue',sans-serif;font-size:9px;
+  letter-spacing:1px;margin-bottom:14px;
+}
+.normal .parch-meta{color:rgba(74,48,10,0.6);}
+.zonk .parch-meta{color:rgba(208,32,160,0.5);}
+
+.parch-title{
+  font-family:'Pirata One',serif;
+  font-size:clamp(20px,4vw,30px);
+  letter-spacing:2px;line-height:1.1;margin-bottom:8px;
+}
+.normal .parch-title{color:#2a1605;}
+.zonk .parch-title{color:var(--zonkl);}
+
+.ptags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+.ptag{
+  font-family:'Bebas Neue',sans-serif;font-size:8px;
+  letter-spacing:2px;padding:2px 8px;
+  border:1px solid;
+}
+.pt-default{color:rgba(74,48,10,0.7);border-color:rgba(74,48,10,0.3);}
+.pt-red{color:#c03030;border-color:rgba(192,48,48,0.4);}
+.pt-blue{color:var(--volt);border-color:rgba(0,229,255,0.3);}
+.pt-purple{color:var(--zonkl);border-color:rgba(208,32,160,0.4);}
+.pt-green{color:var(--greenl);border-color:rgba(24,192,80,0.3);}
+
+.scenario{
+  border-left:3px solid var(--rust);
+  padding:13px 16px;margin-bottom:18px;
+  font-size:12.5px;line-height:1.8;font-style:italic;
+}
+.normal .scenario{background:rgba(74,48,10,0.08);color:#2e1a06;}
+.zonk .scenario{background:rgba(208,32,160,0.05);color:rgba(220,140,200,0.8);border-left-color:var(--zonkl);}
+.scenario strong{color:#6b2800;font-weight:700;font-style:normal;}
+.zonk .scenario strong{color:var(--zonkl);}
+.scenario .loc{
+  color:#7a4010;font-weight:700;font-style:normal;
+  background:rgba(122,64,16,0.1);padding:0 3px;
+  border-bottom:1px solid rgba(122,64,16,0.3);
+}
+.zonk .scenario .loc{color:var(--zonkl);background:rgba(208,32,160,0.08);border-bottom-color:var(--zonkl);}
+
+/* Location unlock box */
+.loc-box{
+  border:1px solid;padding:14px 16px;margin-bottom:20px;
+  position:relative;
+}
+.normal .loc-box{border-color:rgba(212,160,18,0.4);background:rgba(212,160,18,0.04);}
+.zonk .loc-box{border-color:rgba(208,32,160,0.4);background:rgba(208,32,160,0.04);}
+.lb-label{
+  font-family:'Bebas Neue',sans-serif;font-size:9px;
+  letter-spacing:4px;margin-bottom:8px;
+  display:flex;align-items:center;gap:8px;
+}
+.normal .lb-label{color:var(--amber);}
+.zonk .lb-label{color:var(--zonkl);}
+.lb-label::after{content:'';flex:1;height:1px;}
+.normal .lb-label::after{background:rgba(192,120,8,0.3);}
+.zonk .lb-label::after{background:rgba(208,32,160,0.3);}
+.lb-riddle{
+  font-size:12.5px;line-height:1.75;
+  font-style:italic;margin-bottom:12px;
+  padding:10px 12px;
+}
+.normal .lb-riddle{color:#3a2008;background:rgba(74,48,10,0.06);}
+.zonk .lb-riddle{color:rgba(220,140,200,0.8);background:rgba(208,32,160,0.04);}
+.lb-riddle strong{font-style:normal;}
+.normal .lb-riddle strong{color:#6b2800;}
+.zonk .lb-riddle strong{color:var(--zonkl);}
+
+.loc-input-row{display:flex;gap:8px;align-items:center;}
+.loc-inp{
+  flex:1;max-width:200px;height:40px;
+  border:2px solid;
+  padding:0 12px;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:16px;letter-spacing:3px;
+  outline:none;text-transform:uppercase;
+  transition:all 0.2s;
+}
+.normal .loc-inp{
+  background:rgba(255,255,255,0.8);
+  border-color:rgba(138,101,53,0.5);color:#1a0e05;
+}
+.normal .loc-inp:focus{border-color:var(--amber);background:white;}
+.zonk .loc-inp{
+  background:rgba(61,10,40,0.5);
+  border-color:rgba(208,32,160,0.4);color:var(--zonkl);
+}
+.zonk .loc-inp:focus{border-color:var(--zonkl);}
+.loc-inp:disabled{opacity:0.5;}
+.loc-btn{
+  font-family:'Bebas Neue',sans-serif;letter-spacing:2px;font-size:12px;
+  border:none;padding:9px 16px;cursor:pointer;transition:background 0.2s;
+  white-space:nowrap;
+}
+.normal .loc-btn{background:#3a2008;color:var(--bone);}
+.normal .loc-btn:hover{background:var(--rust);}
+.zonk .loc-btn{background:var(--zonk);color:rgba(220,140,200,0.9);}
+.zonk .loc-btn:hover{background:#6a1050;}
+.lb-status{font-size:10px;letter-spacing:1px;font-family:'Bebas Neue',sans-serif;min-height:14px;margin-top:6px;}
+.lb-ok{color:var(--greenl);}
+.lb-err{color:#c03030;}
+.zonk-ok{color:var(--zonkl);}
+
+/* Sec label */
+.sec-lbl{
+  font-family:'Bebas Neue',sans-serif;font-size:9px;
+  letter-spacing:5px;margin-bottom:10px;
+  display:flex;align-items:center;gap:10px;
+}
+.normal .sec-lbl{color:var(--rust);}
+.zonk .sec-lbl{color:var(--zonkl);}
+.sec-lbl::after{content:'';flex:1;height:1px;}
+.normal .sec-lbl::after{background:rgba(122,46,10,0.25);}
+.zonk .sec-lbl::after{background:rgba(208,32,160,0.25);}
+
+/* Letter slots */
+.slots-row{
+  display:flex;gap:7px;flex-wrap:wrap;
+  justify-content:center;padding:16px;
+  margin-bottom:18px;
+}
+.normal .slots-row{background:rgba(74,48,10,0.06);border:1px dashed rgba(138,101,53,0.3);}
+.zonk .slots-row{background:rgba(208,32,160,0.04);border:1px dashed rgba(208,32,160,0.3);}
+.slot{
+  width:46px;height:58px;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  position:relative;transition:all 0.3s;border:2px solid;
+}
+.normal .slot{background:rgba(255,255,255,0.55);border-color:rgba(138,101,53,0.4);}
+.zonk .slot{background:rgba(61,10,40,0.4);border-color:rgba(208,32,160,0.3);}
+.slot-i{position:absolute;top:3px;font-size:7px;font-family:'Bebas Neue',sans-serif;letter-spacing:1px;}
+.normal .slot-i{color:rgba(138,101,53,0.5);}
+.zonk .slot-i{color:rgba(208,32,160,0.4);}
+.slot-c{font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1;transition:all 0.3s;}
+.normal .slot-c{color:rgba(138,101,53,0.2);}
+.zonk .slot-c{color:rgba(208,32,160,0.2);}
+.slot.active-s .slot-c{color:rgba(138,101,53,0.7);}
+.slot.solved{border-color:rgba(24,192,80,0.5)!important;}
+.slot.solved .slot-c{color:var(--greenl)!important;}
+.zonk .slot.solved{border-color:rgba(208,32,160,0.6)!important;}
+.zonk .slot.solved .slot-c{color:var(--zonkl)!important;}
+
+/* Clues */
+.clues{display:flex;flex-direction:column;gap:12px;margin-bottom:22px;}
+.clue{position:relative;overflow:hidden;border:1px solid;transition:border-color 0.3s;}
+.clue::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;}
+.normal .clue{border-color:rgba(138,101,53,0.3);background:rgba(255,255,255,0.55);}
+.normal .clue::before{background:var(--rust);}
+.zonk .clue{border-color:rgba(208,32,160,0.25);background:rgba(30,8,22,0.6);}
+.zonk .clue::before{background:var(--zonkl);}
+.clue.locked-c{opacity:0.4;pointer-events:none;}
+.clue.solved-c{border-color:rgba(24,192,80,0.5)!important;}
+.clue.solved-c::before{background:var(--greenl)!important;}
+.zonk .clue.solved-c{border-color:rgba(208,32,160,0.6)!important;}
+.zonk .clue.solved-c::before{background:var(--zonkl)!important;}
+
+.cl-top{padding:12px 14px 0 16px;display:flex;gap:10px;align-items:flex-start;}
+.cl-badge{
+  font-family:'Bebas Neue',sans-serif;font-size:9px;
+  letter-spacing:2px;padding:3px 8px;white-space:nowrap;flex-shrink:0;
+}
+.normal .cl-badge{background:#2a1605;color:var(--bone);}
+.normal .clue.solved-c .cl-badge{background:var(--green);color:var(--greenl);}
+.zonk .cl-badge{background:var(--zonk);color:rgba(208,32,160,0.9);}
+.cl-title{font-size:12px;font-weight:700;line-height:1.4;}
+.normal .cl-title{color:#2a1605;}
+.zonk .cl-title{color:rgba(220,140,200,0.8);}
+
+.cl-body{padding:8px 14px 0 16px;}
+.cl-ctx{font-size:11.5px;line-height:1.7;margin-bottom:7px;font-style:italic;}
+.normal .cl-ctx{color:rgba(42,22,5,0.7);}
+.zonk .cl-ctx{color:rgba(200,120,180,0.65);}
+.cl-q{
+  font-size:11.5px;font-weight:700;line-height:1.5;
+  padding:7px 9px;margin-bottom:8px;
+}
+.normal .cl-q{color:#2a1605;background:rgba(138,101,53,0.1);border-left:2px solid var(--amber);}
+.zonk .cl-q{color:rgba(220,140,200,0.85);background:rgba(208,32,160,0.06);border-left:2px solid var(--zonkl);}
+
+.cl-foot{padding:8px 14px 12px 16px;display:flex;flex-direction:column;gap:5px;}
+.ans-row{display:flex;align-items:center;gap:7px;}
+.ans-lbl{font-family:'Bebas Neue',sans-serif;font-size:8px;letter-spacing:2px;white-space:nowrap;}
+.normal .ans-lbl{color:var(--rope);}
+.zonk .ans-lbl{color:rgba(208,32,160,0.6);}
+.letter-inp{
+  width:42px;height:40px;
+  text-align:center;
+  font-family:'Bebas Neue',sans-serif;font-size:22px;
+  outline:none;text-transform:uppercase;
+  transition:all 0.2s;border:2px solid;
+}
+.normal .letter-inp{border-color:rgba(138,101,53,0.5);background:rgba(255,255,255,0.8);color:#1a0e05;}
+.normal .letter-inp:focus{border-color:var(--rust);background:white;}
+.normal .letter-inp:disabled{background:rgba(24,192,80,0.08);border-color:rgba(24,192,80,0.4);color:var(--greenl);}
+.zonk .letter-inp{border-color:rgba(208,32,160,0.4);background:rgba(61,10,40,0.5);color:var(--zonkl);}
+.zonk .letter-inp:disabled{background:rgba(208,32,160,0.08);border-color:rgba(208,32,160,0.5);color:var(--zonkl);}
+.check-btn{
+  font-family:'Bebas Neue',sans-serif;letter-spacing:2px;font-size:12px;
+  border:none;padding:8px 14px;cursor:pointer;transition:background 0.2s;white-space:nowrap;
+}
+.normal .check-btn{background:#2a1605;color:var(--bone);}
+.normal .check-btn:hover{background:var(--rust);}
+.zonk .check-btn{background:var(--zonk);color:rgba(220,140,200,0.9);}
+.zonk .check-btn:hover{background:#6a1050;}
+
+.hint-tog{font-size:10px;cursor:pointer;font-style:italic;text-decoration:underline;display:inline;}
+.normal .hint-tog{color:rgba(138,101,53,0.55);}
+.zonk .hint-tog{color:rgba(208,32,160,0.5);}
+.hint-tog:hover{opacity:1;}
+.hint-txt{
+  display:none;font-size:10.5px;font-style:italic;
+  padding:5px 8px;margin-top:4px;border-left:2px solid;
+}
+.hint-txt.open{display:block;}
+.normal .hint-txt{color:var(--rope);background:rgba(212,160,18,0.05);border-left-color:var(--amber);}
+.zonk .hint-txt{color:rgba(208,32,160,0.7);background:rgba(208,32,160,0.04);border-left-color:var(--zonkl);}
+
+.fb{font-size:9px;letter-spacing:1px;font-family:'Bebas Neue',sans-serif;min-height:13px;}
+.fb.ok{color:var(--greenl);}
+.fb.err{color:#c03030;}
+.fb.zonkok{color:var(--zonkl);}
+
+/* Final */
+.final-box{border:2px solid;padding:18px;text-align:center;}
+.normal .final-box{border-color:rgba(138,101,53,0.45);background:rgba(74,48,10,0.05);}
+.zonk .final-box{border-color:rgba(208,32,160,0.45);background:rgba(61,10,40,0.1);}
+.final-lbl{font-family:'Bebas Neue',sans-serif;font-size:8px;letter-spacing:5px;margin-bottom:10px;}
+.normal .final-lbl{color:var(--rope);}
+.zonk .final-lbl{color:rgba(208,32,160,0.6);}
+.final-name{
+  font-family:'Pirata One',serif;
+  font-size:clamp(30px,6vw,52px);
+  letter-spacing:7px;line-height:1;
+  margin-bottom:12px;min-height:52px;word-break:break-all;
+}
+.normal .final-name{color:#1a0e05;}
+.zonk .final-name{color:var(--zonkl);}
+.stamp{
+  font-family:'Pirata One',serif;font-size:20px;letter-spacing:3px;
+  display:inline-block;padding:5px 16px;
+  transform:rotate(-4deg);opacity:0;transition:opacity 0.5s;border:3px solid;
+}
+.stamp.show{opacity:1;}
+.normal .stamp{color:var(--greenl);border-color:var(--greenl);}
+.zonk .stamp{color:var(--zonkl);border-color:var(--zonkl);}
+
+/* ════ VICTORY SCREEN ════ */
+#victory{
+  min-height:100vh;padding:80px 20px 40px;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;
+}
+.v-icon{font-size:100px;animation:float 3s ease-in-out infinite;}
+.v-title{
+  font-family:'Pirata One',serif;
+  font-size:clamp(42px,9vw,90px);
+  color:var(--gold2);letter-spacing:4px;
+  text-shadow:3px 3px 0 var(--rust),0 0 60px rgba(212,160,18,0.5);
+  margin-bottom:6px;
+}
+.v-sub{
+  font-family:'Bebas Neue',sans-serif;font-size:16px;
+  letter-spacing:6px;color:var(--volt);margin-bottom:32px;
+  text-shadow:0 0 20px rgba(0,229,255,0.4);
+}
+.v-story{
+  max-width:680px;background:rgba(28,16,5,0.92);
+  border:1px solid var(--gold);padding:22px 26px;
+  font-size:12.5px;color:var(--skull);line-height:1.9;
+  text-align:left;margin-bottom:24px;
+}
+.v-story strong{color:var(--gold2);}
+.v-story em{color:var(--volt);}
+.scoreboard{
+  max-width:580px;width:100%;
+  background:rgba(10,14,20,0.95);
+  border:1px solid rgba(212,160,18,0.25);
+  margin-bottom:24px;
+}
+.sb-head{
+  font-family:'Pirata One',serif;font-size:15px;
+  color:var(--gold);letter-spacing:2px;padding:12px 16px;
+  border-bottom:1px solid rgba(212,160,18,0.15);text-align:center;
+}
+.sb-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:9px 16px;border-bottom:1px solid rgba(138,101,53,0.1);
+}
+.sb-row:last-child{border:none;}
+.sb-agent{font-family:'Bebas Neue',sans-serif;font-size:11px;color:var(--skull);letter-spacing:1px;}
+.sb-ans{font-family:'Pirata One',serif;font-size:13px;color:var(--gold2);}
+.sb-st{font-size:9px;letter-spacing:2px;font-family:'Bebas Neue',sans-serif;}
+.sb-ok{color:var(--greenl);}
+.sb-zonk{color:var(--zonkl);}
+.sb-miss{color:rgba(255,255,255,0.25);}
+
+/* Animations */
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+.shake{animation:shake 0.35s ease;}
+@keyframes pop{0%{transform:scale(0.2);}60%{transform:scale(1.2);}100%{transform:scale(1);}}
+.pop{animation:pop 0.4s ease both;}
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <div class="hud-logo">☠ HVL PIRATES <span>⚡</span></div>
+  <div class="hud-timer" id="timerEl">04:00:00</div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+    <div class="hud-score" id="scoreEl">KRISTAL: 0 / 9</div>
+    <div class="hud-phase" id="phaseEl">FASE 1</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ════════════ INTRO ════════════ -->
+<div id="intro" class="screen active">
+  <div class="i-eyebrow">⚡ HIGH VOLTAGE LAB · TEKNIK ELEKTRO ITS · OPERATION THUNDERVOLT ⚡</div>
+  <div class="i-skull">☠</div>
+  <div class="i-title">HVL PIRATES</div>
+  <div class="i-sub">⚡ OPERATION THUNDERVOLT ⚡</div>
+  <div class="i-dept">Departemen Teknik Elektro — Institut Teknologi Sepuluh Nopember</div>
+
+  <div class="lore">
+    <div class="lore-label">☠ TRANSMISI DARURAT — KAPTEN HVL ☠</div>
+    <div class="lore-text">
+      <strong>"Perhatian seluruh krew!"</strong><br><br>
+      Sindikat gelap <em>SHADOW GRID</em> telah mencuri <strong>11 Kristal Energi</strong> dari
+      Laboratorium Tegangan Tinggi. Kristal-kristal ini disembunyikan di berbagai sudut
+      <strong>Departemen Teknik Elektro ITS</strong> — dari
+      <span class="location">Sekretariat Himpunan</span> hingga
+      <span class="location">sudut-sudut tersembunyi gedung AJ</span>.<br><br>
+      Setiap Krew mendapat <strong>Peta Lokasi Tersandi</strong> — sebuah teka-teki
+      yang menunjuk ke satu lokasi nyata di kampus. Pergi ke sana, temukan
+      <em>kode rahasia</em> yang disembunyikan, dan masukkan ke sistem untuk membuka
+      teka-teki berikutnya.<br><br>
+      <strong>Tapi waspadalah</strong> — SHADOW GRID telah menyusupkan
+      <em>peta palsu</em> ke tangan dua orang krew. Mereka akan membuang waktu
+      mencari sesuatu yang tidak ada. Apakah kamu salah satunya?
+      <strong>Hanya waktu yang akan menjawabnya. ☠⚡</strong>
+    </div>
+  </div>
+
+  <div class="warning-box">
+    2 anggota krew mendapat PETA ZONK yang dipalsukan SHADOW GRID. Identitas mereka tidak akan terungkap sampai akhir permainan. Mainkan peran kalian sebaik mungkin!
+  </div>
+
+  <div class="manifest">
+    <div class="manifest-title">⚓ MANIFES KREW — OPERATION THUNDERVOLT ⚓</div>
+    <div class="crew-grid" id="introGrid"></div>
+  </div>
+
+  <button class="start-btn" onclick="startGame()">
+    ⚓ ANGKAT JANGKAR — MULAI OPERASI ⚓
+  </button>
+</div>
+
+<!-- ════════════ PHASE ════════════ -->
+<div id="phase" class="screen">
+  <div class="ph-wrap">
+    <div class="ph-banner">
+      <div class="ph-eyebrow" id="phEyebrow">FASE 1</div>
+      <div class="ph-title" id="phTitle">Loading...</div>
+      <div class="ph-drama" id="phDrama"></div>
+      <div class="ph-instr" id="phInstr"></div>
+    </div>
+    <div class="ph-steps" id="phSteps"></div>
+    <div class="cards-grid" id="cardsGrid"></div>
+    <div class="ph-foot">
+      <button class="ph-next" id="phNextBtn">⚡ FASE BERIKUTNYA ⚡</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ MODAL ════════════ -->
+<div id="modal">
+  <button class="modal-close" onclick="closeModal()">✕ TUTUP</button>
+  <div class="modal-inner"><div id="modalContent"></div></div>
+</div>
+
+<!-- ════════════ VICTORY ════════════ -->
+<div id="victory" class="screen">
+  <div class="v-icon">🏴‍☠️</div>
+  <div class="v-title">MISI SELESAI!</div>
+  <div class="v-sub">⚡ OPERATION THUNDERVOLT — ACCOMPLISHED ⚡</div>
+  <div class="v-story" id="vStory"></div>
+  <div class="scoreboard" id="vBoard"></div>
+  <div style="font-size:12px;color:var(--rope);font-style:italic;">☠ HVL Pirates — High Voltage Lab, Teknik Elektro ITS ☠</div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// ☠ HVL PIRATES — OPERATION THUNDERVOLT ☠
+// Data & Engine
+// ══════════════════════════════════════════════════
+
+const PARTICIPANTS=[
+  "Zaki Yodha","Moch. Yusuf Pambudi","Fikrul Arif",
+  "Katon Suryo Andaru","Raihan Imaduddin Ahmad","Yasmin Athira Salsabila",
+  "Jody Firmansyah","Sabilul Haidar Hasani","I Made Putra Arya Sanjaya",
+  "Daffa Rachwan Putra","Justin Issac Siregar"
+];
+const RANKS=[
+  "Nakhoda Pertama","Juru Kemudi","Ahli Mesiu","Navigator","Pengawal Kristal",
+  "Mata-mata Kapal","Penjaga Ruang Mesin","Ahli Mesin","Pemetaan & Navigasi",
+  "Penyelam Kristal","Tukang Kunci Kapal"
+];
+
+// ZONK: index 5 (Yasmin) dan 10 (Justin)
+const ZONK_IDX=[5,10];
+
+// Location codes (fasilitator pasang di tiap lokasi)
+// Format: 6 karakter kapital unik per lokasi
+const LOC_CODES={
+  SEKRE:   "HVL001",
+  PARKMOB: "HVL002",
+  PARKMTR: "HVL003",
+  JEMBATAN:"HVL004",
+  LABLSS:  "HVL005",
+  CAPSTONE:"HVL006",
+  PLAZA:   "HVL007",
+  DOSEN:   "HVL008",
+  TU:      "HVL009",
+  TOILET:  "HVL010",
+  KONTROL: "HVL011"
+};
+
+// ══════════════════════════════════════════════════
+// CASES DATA
+// answerName = nama asisten lab (huruf-huruf dari clue)
+// locationRiddle = teka-teki mengarah ke lokasi nyata
+// locationCode = kode yang dipasang di lokasi
+// clues = teka-teki setelah kode lokasi diinput
+// ══════════════════════════════════════════════════
+
+const CASES=[
+
+// ─── 0: Zaki Yodha → MARCELLO ───
+{
+  pi:0,isZonk:false,phase:1,
+  icon:"⚙", answerName:"MARCELLO",
+  title:"Kristal Kamar Mesin — Kode 8 Karakter",
+  tags:[{t:"FASE 1",c:"blue"},{t:"8 HURUF",c:""},{t:"INDIVIDU",c:"green"}],
+  scenario:`Kristal pertama disembunyikan di <strong>jantung administrasi mahasiswa</strong> — 
+  tempat di mana keputusan besar organisasi kemahasiswaan dibuat, rapat-rapat penting berlangsung, 
+  dan <span class='loc'>papan informasi berderak dengan pengumuman</span>. 
+  Bukan ruang kelas, bukan laboratorium — ini adalah <strong>markas komando para mahasiswa Elektro.</strong>`,
+  locationRiddle:`
+    <strong>🗺 TEKA-TEKI LOKASI:</strong><br><br>
+    <em>"Aku bukan tempat belajar, tapi ilmu organisasi mengalir di sini.<br>
+    Bukan tempat dosen, tapi pemimpin lahir dari sini.<br>
+    Papan pengumumanku penuh warna, lemari berkunci menjaga rahasiaku.<br>
+    Di sinilah jiwa himpunan mahasiswa Elektro berdenyut.<br><br>
+    <strong>Temukan papan bertuliskan kode di balik pintu masukku.</strong>"</em>
+  `,
+  locationCode:LOC_CODES.SEKRE,
+  collab:`Huruf ke-6 (L) dan ke-7 (L) berkaitan dengan kasus Fikrul (Kru #3). Diskusikan tentang induktansi!`,
+  clues:[
+    {letter:"M",title:"Momen Magnetik & Mutual Inductance",
+     ctx:"Di papan fisika sekre: M = k√(L₁L₂). Kopling magnetik dua kumparan — mutual inductance.",
+     q:"Mutual inductance (induktansi bersama) dua kumparan yang berkopling dilambangkan huruf kapital apa?",
+     hint:"Mutual → M. Berbeda dari self-inductance L.",answer:"M"},
+    {letter:"A",title:"Hukum Ampere di Poster Elektro",
+     ctx:"Poster tua di dinding sekre: ∮H·dl = I_enc (Hukum Ampere). Arus bebas yang melingkupi loop.",
+     q:"Dalam ∮H·dl = I_enc, huruf I melambangkan arus. Huruf simbol kuat arus listrik adalah?",
+     hint:"V=IR. I untuk kuat arus / Intensity.",answer:"A"},
+    {letter:"R",title:"Hambatan pada Rangkaian Dinding",
+     ctx:"Diagram rangkaian di papan sekre: V = I·R + EMF balik. R adalah hambatan total beban.",
+     q:"Hambatan listrik dalam hukum Ohm V = IR dilambangkan huruf kapital apa?",
+     hint:"R = Resistance. Simbol hambatan.",answer:"R"},
+    {letter:"C",title:"Kapasitor Backup Power UPS",
+     ctx:"UPS sekre menggunakan bank kapasitor C = 2200 μF untuk backup 30 detik.",
+     q:"Kapasitansi komponen penyimpan muatan listrik dilambangkan huruf kapital apa?",
+     hint:"C = Capacitance. Satuannya Farad.",answer:"C"},
+    {letter:"E",title:"GGL Baterai Sekre",
+     ctx:"Baterai UPS sekre: V_terminal = E - I·r. E adalah GGL (Gaya Gerak Listrik).",
+     q:"Gaya Gerak Listrik (EMF/GGL) dalam rangkaian baterai dilambangkan huruf kapital apa?",
+     hint:"EMF = Electromotive Force. E = Electromotive.",answer:"E"},
+    {letter:"L",title:"Induktansi Kumparan Sekuriti",
+     ctx:"Sensor pintu sekre menggunakan induktansi L = 50 mH dalam detektor logam.",
+     q:"Induktansi sensor elektromagnetik dilambangkan huruf kapital apa?",
+     hint:"L = induktansi. Satuannya Henry (H).",answer:"L"},
+    {letter:"L",title:"Hukum Lenz di Kunci Elektromagnetik",
+     ctx:"Kunci pintu sekre bekerja pada prinsip induksi elektromagnetik — arus induksi melawan perubahan fluks.",
+     q:"Hukum induksi yang menyatakan arus induksi melawan perubahan fluks dinamai Emil ___z. Huruf pertama nama belakangnya adalah?",
+     hint:"Emil _enz → L. Huruf yang sama dengan simbol induktansi.",answer:"L"},
+    {letter:"O",title:"Satuan Hambatan di Papan Rumus",
+     ctx:"Papan rumus di sekre: Z = √(R² + X²) Ω. Satuan impedansi adalah Ohm.",
+     q:"Satuan hambatan/impedansi listrik adalah Ohm (Ω). Huruf pertama dari kata OHM adalah?",
+     hint:"_hm → O.",answer:"O"}
+  ]
+},
+
+// ─── 1: Moch. Yusuf Pambudi → MAYLINA ───
+{
+  pi:1,isZonk:false,phase:1,
+  icon:"🚗", answerName:"MAYLINA",
+  title:"Peta Parkiran Barat — Transmisi 7 Frekuensi",
+  tags:[{t:"FASE 1",c:"blue"},{t:"7 HURUF",c:""},{t:"INDIVIDU",c:"green"}],
+  scenario:`Kristal kedua disembunyikan di <strong>batas antara dua dunia yang berbeda</strong> — 
+  di satu sisi gedung dengan aroma cat dan karya seni, di sisi lain deretan kendaraan yang menunggu pemiliknya. 
+  <span class='loc'>Area terbuka yang setiap pagi dipenuhi kendaraan roda empat</span>, 
+  di mana mahasiswa Elektro melewatinya sambil melirik ke gedung tetangga yang berbeda budaya.
+  <strong>Batas antara seni dan sains, di bawah langit terbuka.</strong>`,
+  locationRiddle:`
+    <strong>🗺 TEKA-TEKI LOKASI:</strong><br><br>
+    <em>"Di sebelah kananku ada melodi, di sebelah kiriku ada tegangan tinggi.<br>
+    Aku bukan dalam gedung — aku di bawah langit, di atas aspal.<br>
+    Kendaraan roda empat berjajar rapi mengunjungiku setiap hari.<br>
+    Gedung seni menatapku dari satu arah, gedung Elektro dari arah lain.<br><br>
+    <strong>Cari penanda kuning di tiang paling dekat gerbang masuk.</strong>"</em>
+  `,
+  locationCode:LOC_CODES.PARKMOB,
+  collab:`Huruf ke-3 (Y) identik dengan yang dicari Raihan (Kru #5). Bandingkan temuan kalian tentang Admitansi!`,
+  clues:[
+    {letter:"M",title:"Magnetisasi Sensor Parkir",
+     ctx:"Sensor loop magnetik parkir: B = μ₀(H + M). M adalah magnetisasi inti ferromagnetik.",
+     q:"Magnetisasi (Magnetization) material sensor parkir dalam persamaan B = μ₀(H+M) dilambangkan huruf kapital apa?",
+     hint:"M = Magnetization. Beda dari H (intensitas medan) dan B (fluks density).",answer:"M"},
+    {letter:"A",title:"Amplitudo Sinyal Loop Detektor",
+     ctx:"Detektor kendaraan: sinyal V(t) = A·cos(2πft). A adalah amplitudo tegangan output.",
+     q:"Amplitudo sinyal detektor loop dilambangkan A. Huruf pertama kata AMPLITUDE adalah?",
+     hint:"_mplitude → A.",answer:"A"},
+    {letter:"Y",title:"Admitansi Jaringan Lampu Parkir",
+     ctx:"Jaringan lampu parkir: Y_total = G + jB (admitansi total = konduktansi + suseptansi).",
+     q:"Admitansi jaringan distribusi lampu parkir disimbolkan Y. Huruf Y adalah simbol untuk Admittance. Huruf itu adalah?",
+     hint:"Y = Admittance. Kebalikan Z = Impedance.",answer:"Y"},
+    {letter:"L",title:"Induktansi Loop Bawah Aspal",
+     ctx:"Loop induktif detektor parkir: L = μ₀N²A/l = 0.8 mH tertanam di bawah aspal.",
+     q:"Induktansi kumparan loop detektor bawah aspal dilambangkan simbol?",
+     hint:"L = induktansi. Henry satuannya.",answer:"L"},
+    {letter:"I",title:"Arus Pencahayaan Area Parkir",
+     ctx:"Panel distribusi parkir: I = P/V = 3600/220 ≈ 16.4 A untuk lampu LED seluruh area.",
+     q:"Kuat arus panel distribusi parkir dalam P=VI disimbolkan huruf kapital apa?",
+     hint:"P = V·I → I untuk kuat arus.",answer:"I"},
+    {letter:"N",title:"Lilitan Koil Loop Detektor",
+     ctx:"Spesifikasi koil detektor: N = 5 lilitan, luas A = 1.5 m², resistansi 0.8 Ω.",
+     q:"Jumlah lilitan koil loop detektor disimbolkan N. N dari kata 'Number of turns'. Huruf pertama NUMBER adalah?",
+     hint:"Number → N.",answer:"N"},
+    {letter:"A",title:"Satuan Arus Charging Kendaraan Listrik",
+     ctx:"Charging station di parkir: output 32 ___pere × 240V = 7.68 kW untuk EV charging.",
+     q:"Satuan kuat arus charging kendaraan listrik adalah Ampere. Simbol kapital satuan Ampere adalah?",
+     hint:"Ampere → A.",answer:"A"}
+  ]
+},
+
+// ─── 2: Fikrul Arif → BRAMANTIO ───
+{
+  pi:2,isZonk:false,phase:1,
+  icon:"🏍", answerName:"BRAMANTIO",
+  title:"Pasukan Roda Dua — Kode 9 Silang",
+  tags:[{t:"FASE 1",c:"blue"},{t:"9 HURUF",c:""},{t:"INDIVIDU",c:"green"}],
+  scenario:`Kristal ketiga dijaga oleh <strong>ratusan kuda besi yang tidur berjajar</strong>. 
+  Setiap pagi mereka datang dengan riuh, setiap sore pergi meninggalkan kesunyian. 
+  <span class='loc'>Area paling padat di sekitar gedung Elektro</span> — 
+  di sinilah kendaraan roda dua mahasiswa berkumpul, berdesakan, 
+  <strong>menjadi lautan besi yang menjaga kristal tersembunyi.</strong>`,
+  locationRiddle:`
+    <strong>🗺 TEKA-TEKI LOKASI:</strong><br><br>
+    <em>"Aku bukan garasi, tapi ratusan kendaraan ada di sisiku.<br>
+    Bukan roda empat — roda dua yang setia menemaniku.<br>
+    Setiap pagi aku penuh sesak, setiap malam aku lengang.<br>
+    Gedung Elektro mengawasiku dari satu sisi.<br><br>
+    <strong>Temukan tiang pembatas dengan stiker kode berwarna merah.</strong>"</em>
+  `,
+  locationCode:LOC_CODES.PARKMTR,
+  collab:`Huruf ke-1 (B) dan ke-7 (T) berkaitan dengan kasus Zaki (Kru #1). Diskusikan!`,
+  clues:[
+    {letter:"B",title:"Kerapatan Fluks Detektor Motor",
+     ctx:"Sensor motor parkir: F = qv×B. Gaya Lorentz pada muatan yang bergerak dalam fluks B.",
+     q:"Kerapatan fluks magnetik (magnetic flux density) dalam gaya Lorentz F=qvB dilambangkan huruf kapital apa?",
+     hint:"B = magnetic flux density. Satuannya Tesla (T). Bukan H.",answer:"B"},
+    {letter:"R",title:"Hambatan Kabel Grounding Area Parkir",
+     ctx:"Grounding parkir motor: R_ground = ρ·L/A = 0.12 Ω (hambatan elektroda tanah).",
+     q:"Hambatan grounding elektroda tanah dilambangkan simbol?",
+     hint:"R = Resistance/Hambatan.",answer:"R"},
+    {letter:"A",title:"Arus Bocor Kendaraan Listrik",
+     ctx:"Standar keamanan: leakage current I_leak < 3.5 mA (IEC 60601). Arus bocor ke bodi kendaraan.",
+     q:"Arus bocor dalam standar keamanan diukur dalam satuan Ampere. Simbol kapital Ampere adalah?",
+     hint:"Ampere → A.",answer:"A"},
+    {letter:"M",title:"Momen Gaya Motor Starter",
+     ctx:"Motor starter: τ = BIL×r = F×r. Gaya F = BIL, momen kopel menggerakkan mesin.",
+     q:"Dalam analisis motor, momen gaya (torque) sering disimbolkan τ atau M (tergantung standar). Huruf kapital M adalah simbol untuk besaran apa? Huruf itu sendiri adalah?",
+     hint:"M = Magnetic moment atau Magnetization. Huruf kapital M.",answer:"M"},
+    {letter:"A",title:"Admitansi Sistem Kelistrikan Kendaraan",
+     ctx:"ECU kendaraan: Y = 1/Z_internal = 0.5 S (admitansi rangkaian internal).",
+     q:"Admitansi internal ECU disimbolkan Y. Huruf pertama kata ADMITTANCE (Admitansi) adalah?",
+     hint:"Admittance → _dmittance → A.",answer:"A"},
+    {letter:"N",title:"Jumlah Sel Baterai EV",
+     ctx:"Baterai EV: N_cells = 96 sel, V_total = N × V_cell = 96 × 3.7 = 355.2 V.",
+     q:"Jumlah sel baterai disimbolkan N. N dari kata Number. Huruf pertama NUMBER adalah?",
+     hint:"Number → N.",answer:"N"},
+    {letter:"T",title:"Periode Sinyal PWM Motor BLDC",
+     ctx:"Motor BLDC parkiran: sinyal PWM f = 20 kHz → T = 1/f = 50 μs (periode satu siklus).",
+     q:"Periode sinyal PWM dilambangkan T. Simbol besaran periode waktu adalah?",
+     hint:"T = Time period. T itu sendiri.",answer:"T"},
+    {letter:"I",title:"Arus Rated Motor Penggerak",
+     ctx:"Motor penggerak: P_rated = V × I × cos(φ) = 220 × I × 0.85 = 1500 W → I = 8.02 A.",
+     q:"Arus rated motor dalam persamaan P = VI·cos(φ) dilambangkan huruf kapital apa?",
+     hint:"I = kuat arus. Universal di semua standar.",answer:"I"},
+    {letter:"O",title:"Satuan Impedansi Kabel Grounding",
+     ctx:"Kabel grounding parkir motor: Z = 0.08 + j0.06 ___m. Impedansi total kabel ke elektroda.",
+     q:"Satuan impedansi kabel grounding adalah Ohm (Ω). Huruf pertama OHM adalah?",
+     hint:"_hm → O.",answer:"O"}
+  ]
+},
+
+// ─── 3: Katon Suryo Andaru → HAIKAL ───
+{
+  pi:3,isZonk:false,phase:1,
+  icon:"🌉", answerName:"HAIKAL",
+  title:"Jembatan Penghubung — Sandi 5 Penyeberangan",
+  tags:[{t:"FASE 1",c:"blue"},{t:"5 HURUF",c:""},{t:"INDIVIDU",c:"green"}],
+  scenario:`Kristal keempat tersembunyi di <strong>penghubung antara dua bagian gedung</strong> — 
+  sebuah jalur yang melayang di atas keramaian lantai dasar, 
+  di mana angin berhembus lebih bebas dan pandangan lebih luas ke seluruh departemen. 
+  <span class='loc'>Dari sini kamu bisa melihat ke bawah sekaligus ke cakrawala Elektro</span>. 
+  <strong>Dua dunia terhubung di sini, di lantai dua, menggantung di udara.</strong>`,
+  locationRiddle:`
+    <strong>🗺 TEKA-TEKI LOKASI:</strong><br><br>
+    <em>"Aku bukan lantai satu, bukan lantai tiga.<br>
+    Di bawahku ada lalu-lalang manusia.<br>
+    Kiri dan kananku adalah dua sayap gedung yang berbeda.<br>
+    Aku adalah jalan pintas bagi mereka yang tak mau turun.<br><br>
+    <strong>Kode ada di pagar tengah jembatan, sisi timur.</strong>"</em>
+  `,
+  locationCode:LOC_CODES.JEMBATAN,
+  collab:`Huruf ke-4 (K) identik dengan yang dicari I Made (Kru #9). Diskusikan tentang konstanta Coulomb!`,
+  clues:[
+    {letter:"H",title:"Satuan Induktansi — Plakat Jembatan",
+     ctx:"Plakat teknis jembatan: 'Beban max 500 kg. Sensor getar: L = 0.3 H (Henry).'",
+     q:"Satuan induktansi dalam SI adalah Henry. Singkatan/simbol satuan Henry adalah huruf apa?",
+     hint:"Henry disingkat H. Satu huruf kapital.",answer:"H"},
+    {letter:"A",title:"Arus Lampu LED Jembatan",
+     ctx:"Lampu penerangan jembatan: P = 20W, V = 12V DC → I = P/V = 20/12 ≈ 1.67 A.",
+     q:"Arus lampu LED jembatan dalam P=VI disimbolkan huruf kapital apa?",
+     hint:"P=V×I → I untuk kuat arus.",answer:"A"},
+    {letter:"I",title:"Intensitas Medan Magnet Sensor Struktur",
+     ctx:"Sensor magnetik monitoring struktur jembatan: B = μ₀(H + M). H adalah intensitas medan magnet.",
+     q:"Dalam B = μ₀H (vakum), H adalah intensitas medan magnet. Huruf H... tapi yang ditanya: simbol kuat arus dalam V=IR adalah?",
+     hint:"V=I×R → simbol arus = I.",answer:"I"},
+    {letter:"K",title:"Konstanta Coulomb Sensor Kapasitif",
+     ctx:"Sensor kapasitif monitoring defleksi: E = k·Q/r² dengan konstanta Coulomb k = 8.99×10⁹.",
+     q:"Konstanta Coulomb dalam hukum Coulomb F=k·q₁q₂/r² disimbolkan huruf apa?",
+     hint:"F = k·q₁q₂/r². Huruf konstanta proporsionalitasnya = k atau K.",answer:"K"},
+    {letter:"A",title:"Satuan Arus Sensor Baja Jembatan",
+     ctx:"Sensor strain gauge jembatan: output arus 4-20 ___pere (standard transmitter).",
+     q:"Satuan arus sensor 4-20 mA adalah Ampere. Simbol kapital satuan Ampere adalah?",
+     hint:"Ampere → A.",answer:"A"}
+  ]
+},
+
+// ─── 4: Raihan Imaduddin Ahmad → SATRYO ───
+{
+  pi:4,isZonk:false,phase:1,
+  icon:"📡", answerName:"SATRYO",
+  title:"Sinyal Tersembunyi dari Lab Sinyal",
+  tags:[{t:"FASE 1",c:"blue"},{t:"6 HURUF",c:""},{t:"INDIVIDU",c:"green"}],
+  scenario:`Kristal kelima bersembunyi di <strong>ruangan di mana sinyal diolah menjadi informasi</strong>. 
+  Di sini, gelombang elektromagnetik dibedah, dianalisis, direkayasa. 
+  <span class='loc'>Nama ruangan ini mengandung tiga huruf yang dikenal mahasiswa Elektro sebagai singkatan laboratorium pemrosesan sinyal</span>. 
+  <strong>Temukan lab ini — bukan lab tegangan tinggi, bukan lab kontrol, tapi lab yang berhubungan dengan sinyal dan sistem.</strong>`,
+  locationRiddle:`
+    <strong>🗺 TEKA-TEKI LOKASI:</strong><br><br>
+    <em>"Aku bukan tempat tegangan tinggi meraung.<br>
+    Di sisiku, sinyal diproses dalam domain frekuensi.<br>
+    Namaku tiga huruf — singkatan yang menggambarkan apa yang kupelajari:<br>
+    Linier, stasioner, dan penuh dengan transformasi Fourier.<br><br>
+    <strong>Kode tertempel di pintu kaca laboratorium — sisi kiri.</strong>"</em>
+  `,
+  locationCode:LOC_CODES.LABLSS,
+  collab:`Huruf ke-5 (Y) sama dengan yang ditemukan Moch. Yusuf (Kru #2). Konfirmasi tentang Admitansi!`,
+  clues:[
+    {letter:"S",title:"Konduktansi Sistem Grounding Lab",
+     ctx:"Grounding lab LSS: G = 1/R = 1/5 = 0.2 S (Siemens). Nilai G tinggi = grounding baik.",
+     q:"Konduktansi listrik diukur dalam Siemens (S). S adalah simbol huruf apa?",
+     hint:"S = Siemens. Simbol satuan konduktansi. Huruf S itu sendiri.",answer:"S"},
+    {letter:"A",title:"Amplitudo Sinyal Uji",
+     ctx:"Sinyal uji lab: x(t) = A·sin(2πft + φ). A = 2V adalah amplitudo sinyal.",
+     q:"Amplitudo sinyal uji dilambangkan A. Huruf pertama kata AMPLITUDE adalah?",
+     hint:"_mplitude → A.",answer:"A"},
+    {letter:"T",title:"Periode Sampling ADC Lab",
+     ctx:"ADC lab: f_s = 44.1 kHz → T_s = 1/f_s = 22.7 μs. Periode sampling sinyal audio.",
+     q:"Periode sampling ADC dilambangkan T. Simbol besaran waktu periode adalah?",
+     hint:"T = Time period. Huruf T itu sendiri.",answer:"T"},
+    {letter:"R",title:"Hambatan Input Osiloskop",
+     ctx:"Osiloskop lab LSS: R_input = 1 MΩ (impedansi input tinggi untuk minimasi loading).",
+     q:"Impedansi input osiloskop dalam pengukuran: simbol hambatan R adalah?",
+     hint:"R = Resistance/Hambatan.",answer:"R"},
+    {letter:"Y",title:"Admitansi Filter Aktif Lab",
+     ctx:"Filter aktif lab: Y(jω) = 1/Z(jω). Respons frekuensi dalam bentuk admitansi.",
+     q:"Admitansi dalam analisis frekuensi disimbolkan Y. Huruf Y adalah simbol untuk?",
+     hint:"Y = Admittance. Kebalikan Z = Impedance.",answer:"Y"},
+    {letter:"O",title:"Satuan Impedansi Kabel Koaksial",
+     ctx:"Kabel koaksial lab: Z₀ = 50 ___m (impedansi karakteristik standar RF).",
+     q:"Satuan impedansi kabel koaksial adalah Ohm. Huruf pertama OHM adalah?",
+     hint:"_hm → O.",answer:"O"}
+  ]
+},
+
+// ─── 5: Yasmin Athira Salsabila → ZONK! ───
+{
+  pi:5,isZonk:true,phase:1,
+  icon:"💀", answerName:"ZONK",
+  title:"Peta Kutukan — Gerbang yang Tidak Ada",
+  tags:[{t:"SHADOW GRID",c:"purple"},{t:"FASE 1",c:"purple"},{t:"⚠ BERBAHAYA",c:"red"}],
+  scenario:`<strong>Peta milikmu terlihat berbeda dari yang lain.</strong> 
+  Kertasnya lebih tebal, tintanya lebih terang — hampir terlalu sempurna. 
+  SHADOW GRID dikenal membuat jebakan yang sangat meyakinkan. 
+  <span class='loc'>Lokasi yang ditunjuk petamu adalah ruangan yang <em>terdengar penting</em></span>... 
+  <strong>namun kode yang dipasang di sana bukan kode yang benar.</strong>
+  Kerjakan dengan serius — hanya di akhir permainan kamu akan tahu kebenarannya.`,
+  locationRiddle:`
+    <strong>🗺 TEKA-TEKI LOKASI:</strong><br><br>
+    <em>"Di hadapanku adalah masa depan para mahasiswa — tugas akhir mereka.<br>
+    Namaku mengandung kata yang bermakna 'batu penjuru' atau 'penyelesaian'.<br>
+    Di balik pintuku, proyek-proyek besar lahir dan diuji.<br>
+    Bukan lab biasa — ini adalah lab ujian kelulusan.<br><br>
+    <strong>Cari kode di dinding koridor, 2 meter dari pintu.</strong>"</em>
+  `,
+  locationCode:LOC_CODES.CAPSTONE,
+  collab:`⚠ MISI RAHASIA: Jangan tunjukkan isi petamu ke siapapun. Kerjakan sendiri dan tunggu instruksi lebih lanjut di Fase 3.`,
+  clues:[
+    {letter:"Z",title:"Impedansi Total Rangkaian",
+     ctx:"SHADOW GRID menyandi: Z = R + jX. Impedansi total dengan komponen resistif dan reaktif.",
+     q:"Impedansi total rangkaian AC dilambangkan huruf kapital apa?",
+     hint:"Z = Impedance. Bukan R (resistansi) atau X (reaktansi).",answer:"Z"},
+    {letter:"O",title:"Zero Sequence dalam Analisis Simetris",
+     ctx:"Komponen zero sequence: Z₀ untuk analisis gangguan asimetris. Zero = nol.",
+     q:"Zero sequence dimulai huruf Z, namun kata pertama 'Zero' dimulai huruf apa?",
+     hint:"Zero → _ero → O.",answer:"O"},
+    {letter:"N",title:"Netral Sistem Distribusi",
+     ctx:"Sistem TN-S: kabel N = Neutral, dipisah dari PE. N adalah kabel netral distribusi.",
+     q:"Kabel netral dalam distribusi dilambangkan N, singkatan dari Neutral. Huruf pertama NEUTRAL adalah?",
+     hint:"_eutral → N.",answer:"N"},
+    {letter:"K",title:"Kelvin — Suhu Superkonduktor",
+     ctx:"Superkonduktor beroperasi di bawah T_c dalam satuan Kelvin. 0 K = suhu nol absolut.",
+     q:"Satuan suhu absolut adalah Kelvin. Disingkat huruf kapital apa?",
+     hint:"Kelvin → K.",answer:"K"}
+  ]
+},
+
+// ─── 6: Jody Firmansyah → DAFFA ───
+{
+  pi:6,isZonk:false,phase:2,
+  icon:"🔐", answerName:"DAFFA",
+  title:"Enkripsi Plaza Tengah — 5 Lapis Sandi",
+  tags:[{t:"FASE 2",c:"blue"},{t:"5 HURUF",c:""},{t:"KOLABORASI",c:"green"}],
+  scenario:`Kristal keenam tersembunyi di <strong>ruang terbuka yang menjadi wajah departemen</strong> — 
+  di sinilah aliran informasi mengalir, pengumuman terpampang, dan kehidupan akademik berdenyut. 
+  <span class='loc'>Tepat di depan pintu informasi, di area lapang yang sering digunakan untuk kumpul</span> — 
+  <strong>tempat yang paling mudah dikenali siapapun yang pernah ke Teknik Elektro ITS.</strong>`,
+  locationRiddle:`
+    <strong>🗺 TEKA-TEKI LOKASI:</strong><br><br>
+    <em>"Aku adalah alun-alun departemen — terbuka, lebar, ramai.<br>
+    Di belakangku ada pintu dengan papan: 'Informasi'.<br>
+    Mahasiswa baru selalu bingung mencari aku, mahasiswa lama selalu melewatiku.<br>
+    Di sinilah pengumuman, di sinilah pertemuan, di sinilah semua bermula.<br><br>
+    <strong>Kode ada di sisi bawah bangku beton paling dekat pintu informasi.</strong>"</em>
+  `,
+  locationCode:LOC_CODES.PLAZA,
+  collab:`Fase 2: Diskusikan dengan Sabilul (Kru #8) tentang huruf ke-3 (F)!`,
+  clues:[
+    {letter:"D",title:"Arus Searah Sistem Informasi Display",
+     ctx:"Display informasi digital plaza: catu DC 12V, I = 2A. Direct Current dari adaptor.",
+     q:"Catu daya display informasi menggunakan Direct Current. Huruf pertama DIRECT adalah?",
+     hint:"DC = Direct Current → D.",answer:"D"},
+    {letter:"A",title:"Amplitudo Sinyal Pengeras Suara Plaza",
+     ctx:"PA system plaza: V(t) = A·sin(2πft). Amplitudo sinyal audio A = 15V peak.",
+     q:"Amplitudo sinyal audio PA system dilambangkan A. Huruf pertama AMPLITUDE adalah?",
+     hint:"_mplitude → A.",answer:"A"},
+    {letter:"F",title:"Frekuensi Audio PA System",
+     ctx:"Respons frekuensi speaker plaza: 80 Hz – 20 kHz. Frekuensi resonansi f₀ = 200 Hz.",
+     q:"Frekuensi sinyal audio dilambangkan f kecil dalam fisika. Huruf kapitalnya adalah?",
+     hint:"f kecil → kapital = F.",answer:"F"},
+    {letter:"F",title:"Farad — Kapasitor Filter Audio",
+     ctx:"Filter audio PA: kapasitor C = 100 μF (mikro Farad). Memotong frekuensi rendah.",
+     q:"Satuan kapasitansi adalah Farad. Disingkat huruf kapital apa?",
+     hint:"Farad → F. Sama huruf dengan frekuensi tapi ini satuan.",answer:"F"},
+    {letter:"A",title:"Satuan Arus Speaker Subwoofer",
+     ctx:"Subwoofer plaza: output 8 ___pere pada 4 Ω beban (P = I²R = 64×4 = 256 W).",
+     q:"Satuan kuat arus speaker adalah Ampere. Simbol kapital Ampere adalah?",
+     hint:"Ampere → A.",answer:"A"}
+  ]
+},
+
+// ─── 7: Sabilul Haidar Hasani → MIFA ───
+{
+  pi:7,isZonk:false,phase:2,
+  icon:"☕", answerName:"MIFA",
+  title:"Ruang Tersembunyi Para Maestro — Sandi 4 Elemen",
+  tags:[{t:"FASE 2",c:"blue"},{t:"4 HURUF",c:""},{t:"KOLABORASI",c:"green"}],
+  scenario:`Kristal ketujuh tersembunyi di <strong>tempat para pemikir dan pengajar mengisi ulang energi</strong>. 
+  Bukan tempat mahasiswa biasanya berada — ini adalah <span class='loc'>ruang santai khusus tempat dosen beristirahat, 
+  berdiskusi non-formal, dan menikmati jeda dari rutinitas mengajar</span>. 
+  <strong>Tempat yang terbuka namun terasa privat, nyaman namun bukan untuk sembarang orang.</strong>`,
+  locationRiddle:`
+    <strong>🗺 TEKA-TEKI LOKASI:</strong><br><br>
+    <em>"Bukan mahasiswa yang biasa berdiam di sini, tapi para pengajarnya.<br>
+    Kursi-kursinya lebih nyaman dari ruang kuliah.<br>
+    Namaku mengandung kata 'istirahat' atau 'relaksasi'.<br>
+    Aku terbuka — bukan ruang tertutup — tapi atmosferku berbeda.<br><br>
+    <strong>Kode tersembunyi di balik papan nama di pintu masuk area ini.</strong>"</em>
+  `,
+  locationCode:LOC_CODES.DOSEN,
+  collab:`Huruf ke-3 (F) sama dengan yang ditemukan Jody (Kru #7). Konfirmasikan bersama!`,
+  clues:[
+    {letter:"M",title:"Magnetisasi dalam Fisika Kafein (?)",
+     ctx:"Diskusi dosen di ruang santai: 'M = μ₀·χ·H' — magnetisasi material dalam eksperimen baru.",
+     q:"Magnetisasi material dalam persamaan elektromagnetika dilambangkan huruf kapital apa?",
+     hint:"M = Magnetization. B = μ₀(H+M).",answer:"M"},
+    {letter:"I",title:"Arus Kipas Angin Ruang Santai",
+     ctx:"Kipas angin ruang santai: P = 60W, V = 220V → I = P/V = 0.27 A.",
+     q:"Kuat arus kipas angin dalam P=VI dilambangkan huruf kapital apa?",
+     hint:"I = kuat arus. P=V×I.",answer:"I"},
+    {letter:"F",title:"Frekuensi PLN di Charger Laptop",
+     ctx:"Charger laptop di ruang dosen: input 50/60 Hz. Frekuensi listrik PLN Indonesia = 50 Hz.",
+     q:"Frekuensi arus listrik PLN dilambangkan f. Huruf kapital frekuensi adalah?",
+     hint:"f → F.",answer:"F"},
+    {letter:"A",title:"Satuan Arus Colokan Listrik",
+     ctx:"Stop kontak ruang santai: rated 10 ___pere, 250V (standar colokan Indonesia).",
+     q:"Satuan arus stop kontak adalah Ampere. Simbol kapital Ampere adalah?",
+     hint:"Ampere → A.",answer:"A"}
+  ]
+},
+
+// ─── 8: I Made Putra Arya Sanjaya → AKMAL ───
+{
+  pi:8,isZonk:false,phase:2,
+  icon:"📋", answerName:"AKMAL",
+  title:"Arsip Birokrasi — Brankas 5 Kode",
+  tags:[{t:"FASE 2",c:"blue"},{t:"5 HURUF",c:""},{t:"KOLABORASI",c:"green"}],
+  scenario:`Kristal kedelapan tersembunyi di <strong>gerbang administratif departemen</strong> — 
+  tempat surat-menyurat, SK, dan dokumen resmi diproses. 
+  <span class='loc'>Di sini semua urusan formal mahasiswa bermula: surat keterangan, legalisir, pengajuan izin</span>. 
+  <strong>Tanpa melewati tempat ini, banyak urusan kampus tidak bisa diselesaikan.</strong>`,
+  locationRiddle:`
+    <strong>🗺 TEKA-TEKI LOKASI:</strong><br><br>
+    <em>"Aku menyimpan semua dokumen penting departemen.<br>
+    Mahasiswa datang ke sini untuk urusan surat-menyurat.<br>
+    Namaku singkat tapi penting: dua kata yang berarti 'mengurus administrasi departemen'.<br>
+    Di depanku ada papan pengumuman jadwal dan berita departemen.<br><br>
+    <strong>Kode tertempel di pojok bawah kiri papan pengumuman.</strong>"</em>
+  `,
+  locationCode:LOC_CODES.TU,
+  collab:`Huruf ke-4 (A) identik dengan yang ditemukan Katon (Kru #4). Konfirmasi tentang satuan arus!`,
+  clues:[
+    {letter:"A",title:"Arus Mesin Fotokopi TU",
+     ctx:"Mesin fotokopi TU: P = 1200W, V = 220V → I = 5.45 ___pere (arus saat beroperasi).",
+     q:"Arus mesin fotokopi diukur dalam satuan Ampere. Simbol kapital Ampere adalah?",
+     hint:"Ampere → A.",answer:"A"},
+    {letter:"K",title:"Konstanta Coulomb Sensor Keamanan",
+     ctx:"Sensor proximity kartu akses TU: E = k·Q/r² dengan k = 8.99×10⁹ N·m²/C².",
+     q:"Konstanta Coulomb dalam hukum Coulomb dilambangkan k. Huruf kapitalnya adalah?",
+     hint:"k → K kapital.",answer:"K"},
+    {letter:"M",title:"Momen Magnetik Kunci Elektromagnetik",
+     ctx:"Kunci pintu TU: τ = m × B (torsi elektromagnet). m = N·I·A = momen magnetik kumparan.",
+     q:"Momen magnetik kumparan elektromagnet kunci dilambangkan m atau M. Huruf kapitalnya adalah?",
+     hint:"M = magnetic moment. Huruf kapital.",answer:"M"},
+    {letter:"A",title:"Amplitudo Sinyal Alarm TU",
+     ctx:"Alarm TU: sinyal piezoelectric A = 5V peak-to-peak, f = 2 kHz.",
+     q:"Amplitudo sinyal alarm dilambangkan A. Huruf pertama AMPLITUDE adalah?",
+     hint:"_mplitude → A.",answer:"A"},
+    {letter:"L",title:"Induktansi Kumparan Bel Pintu",
+     ctx:"Bel pintu TU: L = 200 mH, R = 40 Ω → τ = L/R = 5 ms (time constant kumparan bel).",
+     q:"Induktansi kumparan bel pintu dilambangkan simbol?",
+     hint:"L = induktansi. Henry satuannya.",answer:"L"}
+  ]
+},
+
+// ─── 9: Daffa Rachwan Putra → DELIA ───
+{
+  pi:9,isZonk:false,phase:2,
+  icon:"🚽", answerName:"DELIA",
+  title:"Misteri di Puncak Gedung AJ — 5 Lantai Rahasia",
+  tags:[{t:"FASE 2",c:"blue"},{t:"5 HURUF",c:""},{t:"KOLABORASI",c:"green"},{t:"⚠ TERSEMBUNYI",c:"red"}],
+  scenario:`Kristal kesembilan tersembunyi di <strong>tempat yang paling tidak terduga</strong> — 
+  lokasi yang semua orang tahu tapi tidak ada yang menduga menjadi tempat persembunyian kristal. 
+  <span class='loc'>Di lantai kedua gedung AJ, tersembunyi di balik pintu yang sering dilupakan orang</span>. 
+  <strong>Tempat yang private, tersembunyi, namun ada di setiap lantai setiap gedung. 
+  Jangan salah masuk!</strong>`,
+  locationRiddle:`
+    <strong>🗺 TEKA-TEKI LOKASI:</strong><br><br>
+    <em>"Aku bukan ruang kuliah, bukan laboratorium.<br>
+    Semua orang membutuhkanku tapi tidak ada yang tinggal lama di sini.<br>
+    Aku ada di lantai dua gedung yang namanya dua huruf pertama alfabet.<br>
+    Di balik pintuku, ada cermin dan kran air.<br><br>
+    <strong>Kode tertempel di bingkai cermin — sisi kanan atas.</strong>"</em>
+  `,
+  locationCode:LOC_CODES.TOILET,
+  collab:`Huruf ke-2 (E) — diskusikan dengan Justin (Kru #11) tentang EMF... tapi hati-hati, apakah Justin bisa dipercaya?`,
+  clues:[
+    {letter:"D",title:"Arus Searah Sensor Cermin Otomatis",
+     ctx:"Sensor cermin otomatis: catu DC 5V, I = 100 mA. Direct Current dari power bank kecil.",
+     q:"Sensor cermin menggunakan Direct Current. Huruf pertama DIRECT adalah?",
+     hint:"DC = Direct Current → D.",answer:"D"},
+    {letter:"E",title:"GGL Sensor Proximity Kran",
+     ctx:"Kran otomatis: EMF induksi ε = -dΦ/dt mengaktifkan valve saat tangan mendekat.",
+     q:"GGL (EMF) kran otomatis. Huruf Latin kapital yang melambangkan EMF adalah?",
+     hint:"EMF = Electromotive Force. E = Electromotive.",answer:"E"},
+    {letter:"L",title:"Induktansi Kumparan Kran Otomatis",
+     ctx:"Solenoid valve kran: L = 0.15 H, R = 25 Ω. Waktu respons τ = L/R = 6 ms.",
+     q:"Induktansi solenoid valve kran dilambangkan simbol?",
+     hint:"L = induktansi.",answer:"L"},
+    {letter:"I",title:"Arus Pengering Tangan Otomatis",
+     ctx:"Hand dryer otomatis: P = 2000W, V = 220V → I = P/V = 9.09 A.",
+     q:"Kuat arus hand dryer dalam P=VI dilambangkan huruf kapital apa?",
+     hint:"I = kuat arus. P=VI.",answer:"I"},
+    {letter:"A",title:"Satuan Arus Lampu Sensor Gerak",
+     ctx:"Lampu sensor gerak toilet: 10 ___pere saat on, standby 0.01 A.",
+     q:"Satuan arus lampu sensor gerak adalah Ampere. Simbol kapital Ampere adalah?",
+     hint:"Ampere → A.",answer:"A"}
+  ]
+},
+
+// ─── 10: Justin Issac Siregar → ZONK! ───
+{
+  pi:10,isZonk:true,phase:3,
+  icon:"🌀", answerName:"ZONK",
+  title:"Peta Atlantis — Umpan Berbahaya",
+  tags:[{t:"SHADOW GRID",c:"purple"},{t:"FASE 3",c:"purple"},{t:"SANGAT BERBAHAYA",c:"red"}],
+  scenario:`<strong>Petamu paling indah di antara semua krew.</strong> 
+  Ilustrasinya detail, kertasnya tebal, dan lokasi yang ditunjuk terdengar strategis dan penting. 
+  SHADOW GRID menghabiskan waktu lama membuat jebakan ini. 
+  <span class='loc'>Lokasi yang ditunjuk adalah tempat di mana mesin-mesin cerdas belajar mengendalikan dunia</span> — 
+  tepat di depannya ada parkiran yang bisa menjadi petunjuk. 
+  <strong>Atau mungkin... semua ini hanyalah ilusi?</strong> Bermainlah dan temukan jawabannya.`,
+  locationRiddle:`
+    <strong>🗺 TEKA-TEKI LOKASI:</strong><br><br>
+    <em>"Di dalam ruangan di belakangku, robot-robot belajar.<br>
+    Di depanku, kendaraan roda empat beristirahat.<br>
+    Namaku mengandung kata 'kontrol' dan 'otomasi'.<br>
+    Aku bukan di gedung utama, aku sedikit terpisah — lebih dekat ke laboratorium khusus.<br><br>
+    <strong>Cari kode di tiang lampu parkir paling dekat pintu lab.</strong>"</em>
+  `,
+  locationCode:LOC_CODES.KONTROL,
+  collab:`⚠ FASE 3 SAJA: Jangan bagikan isi petamu. Kerjakan sendiri dan tunggu pengungkapan di akhir!`,
+  clues:[
+    {letter:"X",title:"Reaktansi Komponen Imajiner",
+     ctx:"SHADOW GRID: Z = R + jX. X adalah reaktansi (imajiner). Impedansi total Z kompleks.",
+     q:"Reaktansi (bagian imajiner impedansi Z = R + jX) dilambangkan huruf kapital apa?",
+     hint:"Z = R + j_. Komponen imajiner. Bukan R, bukan Z.",answer:"X"},
+    {letter:"O",title:"Zero Sequence Impedansi",
+     ctx:"Analisis simetris: Z₀ adalah zero sequence impedance. Subskrip 0 dari kata Zero.",
+     q:"Zero sequence: kata 'Zero' dimulai huruf apa?",
+     hint:"Zero → O.",answer:"O"},
+    {letter:"N",title:"Netral Grounding Sistem",
+     ctx:"Sistem NGR: Neutral Grounding Resistance. N = Neutral dalam sistem distribusi.",
+     q:"Neutral dalam NGR dimulai huruf apa?",
+     hint:"Neutral → N.",answer:"N"},
+    {letter:"K",title:"Kelvin — Suhu Operasional",
+     ctx:"Suhu operasional motor: T_op = 358 K (85°C). Konversi: T(K) = T(°C) + 273.15.",
+     q:"Satuan suhu absolut Kelvin disingkat huruf apa?",
+     hint:"Kelvin → K.",answer:"K"}
+  ]
+}
+
+]; // end CASES
+
+// ══════════════════════════════════════════════════
+// PHASES CONFIG
+// ══════════════════════════════════════════════════
+const PHASES=[
+  {
+    id:1,
+    eyebrow:"FASE 1 — 60 MENIT — EKSPLORASI KAMPUS",
+    title:"⚓ Bajak Laut Tersebar di Kampus",
+    drama:`Peta-peta telah dibagikan. <strong>Krew berpencar ke seluruh penjuru Departemen Elektro ITS.</strong> 
+    Setiap bajak laut membawa satu peta lokasi tersandi — teka-teki yang mengarah ke sudut-sudut 
+    tersembunyi kampus tercinta. <em>Pergi ke lokasi, temukan kode rahasia, kembali dan pecahkan teka-teki.</em>
+    Tapi waspada — <strong>tidak semua peta mengarah ke tempat yang benar.</strong>`,
+    instr:"⚓ FASE INI: Pergi SENDIRI ke lokasi. Temukan kode 6 karakter di lokasi tersebut. Dilarang berbagi kode lokasi!",
+    active:[0,1,2,3,4,5]
+  },
+  {
+    id:2,
+    eyebrow:"FASE 2 — 90 MENIT — KOLABORASI & INVESTIGASI",
+    title:"🔥 Persekongkolan di Jantung Departemen",
+    drama:`Badai informasi melanda. Beberapa krew mulai curiga satu sama lain. 
+    <strong>"Ada yang membawa peta palsu!"</strong> teriak seseorang dari arah parkiran motor. 
+    Kini saatnya berkolaborasi — <em>beberapa teka-teki hanya bisa dipecahkan jika dua orang 
+    berbagi informasi.</em> Tapi ingat: <strong>SHADOW GRID mungkin mengawasi percakapan kalian.</strong>`,
+    instr:"🔥 FASE INI: Boleh kolaborasi! Ikuti petunjuk kolaborasi di setiap berkas. Lokasi baru dibuka.",
+    active:[0,1,2,3,4,6,7,8,9]
+  },
+  {
+    id:3,
+    eyebrow:"FASE 3 — 60 MENIT — BABAK TERAKHIR",
+    title:"⚡ Pengkhianat Terungkap — Kristal Terakhir!",
+    drama:`<strong>ALARM! ALARM!</strong> Sistem deteksi SHADOW GRID menunjukkan dua sinyal anomali. 
+    Kapten HVL berteriak: <strong>"DUA PENGKHIANAT DI ANTARA KITA!"</strong> 
+    Yasmin dan Justin menatap peta mereka dengan wajah pucat — 
+    <em>kode yang mereka temukan... bukan kode asli. Mereka telah dijebak SHADOW GRID!</em>
+    <strong>Sembilan krew harus segera menyelesaikan misi — sebelum waktu habis!</strong>`,
+    instr:"⚡ FASE FINAL: Selesaikan semua berkas! ZONK terungkap. Kumpulkan semua jawaban!",
+    active:[0,1,2,3,4,6,7,8,9,10]
+  }
+];
+
+// ══════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════
+const S={
+  phase:0, // current phase index
+  totalSec:4*60*60,
+  timerInt:null,
+  locUnlocked:{}, // S.locUnlocked[ci] = true if location code entered
+  progress:{},   // S.progress[ci][li] = true if clue solved
+  victory:false
+};
+CASES.forEach((_,i)=>{ S.progress[i]={}; S.locUnlocked[i]=false; });
+
+const isSolved=(ci,li)=>!!S.progress[ci][li];
+const caseComplete=(ci)=>CASES[ci].clues.every((_,li)=>isSolved(ci,li));
+const buildName=(ci)=>CASES[ci].clues.map((cl,li)=>isSolved(ci,li)?cl.letter:'_').join(' ');
+const crystalCount=()=>CASES.filter((c,i)=>!c.isZonk&&caseComplete(i)).length;
+
+// ══════════════════════════════════════════════════
+// INTRO
+// ══════════════════════════════════════════════════
+function buildIntroGrid(){
+  const g=document.getElementById('introGrid');
+  PARTICIPANTS.forEach((p,i)=>{
+    const z=ZONK_IDX.includes(i);
+    const d=document.createElement('div');
+    d.className='crew-item'+(z?' is-zonk':'');
+    d.innerHTML=`
+      <div class="ci-num">KRU #${i+1}</div>
+      <div class="ci-name">${p}</div>
+      <div class="ci-rank">${RANKS[i]}${z?' · [???]':' · Fase '+CASES[i].phase}</div>
+    `;
+    g.appendChild(d);
+  });
+}
+
+function startGame(){
+  showScreen('phase');
+  document.getElementById('hud').classList.add('show');
+  buildPhase(0);
+  startTimer();
+  toast('⚓ OPERASI DIMULAI! Berkas pertama sekarang terbuka!','');
+}
+
+// ══════════════════════════════════════════════════
+// TIMER
+// ══════════════════════════════════════════════════
+function startTimer(){
+  S.timerInt=setInterval(()=>{
+    S.totalSec--;
+    const el=document.getElementById('timerEl');
+    const h=Math.floor(S.totalSec/3600),m=Math.floor((S.totalSec%3600)/60),s=S.totalSec%60;
+    el.textContent=`${pad(h)}:${pad(m)}:${pad(s)}`;
+    el.className='hud-timer'+(S.totalSec<1800?' danger':S.totalSec<3600?' warn':'');
+    document.getElementById('scoreEl').textContent=`KRISTAL: ${crystalCount()} / 9`;
+    if(S.totalSec<=0){clearInterval(S.timerInt);toast('⏰ WAKTU HABIS! SHADOW GRID MENANG!','err');}
+    if(crystalCount()===9&&!S.victory){S.victory=true;setTimeout(triggerVictory,1500);}
+  },1000);
+}
+const pad=n=>String(n).padStart(2,'0');
+
+// ══════════════════════════════════════════════════
+// PHASES
+// ══════════════════════════════════════════════════
+function buildPhase(idx){
+  const ph=PHASES[idx];
+  document.getElementById('phEyebrow').textContent=ph.eyebrow;
+  document.getElementById('phTitle').textContent=ph.title;
+  document.getElementById('phDrama').innerHTML=ph.drama;
+  document.getElementById('phInstr').textContent=ph.instr;
+  document.getElementById('phaseEl').textContent=`FASE ${ph.id}`;
+
+  // Steps
+  document.getElementById('phSteps').innerHTML=
+    PHASES.map((_,i)=>`<div class="ph-step ${i<idx?'done':i===idx?'active':''}"></div>`).join('');
+
+  // Cards
+  const grid=document.getElementById('cardsGrid');
+  grid.innerHTML='';
+  CASES.forEach((c,ci)=>{
+    const active=c.phase<=idx+1;
+    const done=caseComplete(ci);
+    const z=c.isZonk;
+    const locOk=S.locUnlocked[ci];
+
+    const card=document.createElement('div');
+    card.className='card'+(done?' done':'')+(z?' is-zonk':'')+(active?'':' locked');
+
+    const badgeCls=!active?'b-locked':z?'b-zonk':done?'b-done':c.phase===2&&idx<1?'b-phase2':'b-active';
+    const badgeTxt=!active?'🔒 TERKUNCI':z?'⚡ MISTERIUS':done?'✓ SELESAI':c.phase===2&&idx<1?'⌛ FASE 2':'▸ AKTIF';
+
+    const slots=c.clues.map((cl,li)=>{
+      const ok=isSolved(ci,li);
+      return `<div class="ms ${ok?(done?'done':'lit'):''}${z?' zonk':''}">${ok?cl.letter:'·'}</div>`;
+    }).join('');
+
+    const nameRow=z?'? ? ? ? (SHADOW GRID)':buildName(ci);
+
+    card.innerHTML=`
+      <div class="card-head">
+        <div class="ch-left">
+          <div class="ch-num">KRU #${ci+1} · ${RANKS[ci]}</div>
+          <div class="ch-name">${PARTICIPANTS[ci]}</div>
+          <div class="ch-rank">${c.title}</div>
+        </div>
+        <div class="ch-badge ${badgeCls}">${badgeTxt}</div>
+      </div>
+      <div class="card-body">
+        <div class="cb-name-row">${nameRow}</div>
+        <div class="mini-slots">${slots}</div>
+        <button class="open-btn" onclick="openCase(${ci})">
+          ${done?'☑ LIHAT':'🗺 BUKA BERKAS '+c.icon}
+          ${!locOk&&!done?'· Perlu Kode Lokasi':''}
+        </button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  // Next button
+  const nb=document.getElementById('phNextBtn');
+  if(idx>=PHASES.length-1){
+    nb.textContent='🏴‍☠️ SELESAIKAN MISI — UNGKAP SEGALANYA!';
+    nb.onclick=triggerVictory;
+  } else {
+    nb.textContent=`⚡ LANJUT: ${PHASES[idx+1].title} ⚡`;
+    nb.onclick=nextPhase;
+  }
+}
+
+function nextPhase(){
+  if(S.phase<PHASES.length-1){
+    S.phase++;
+    buildPhase(S.phase);
+    toast(`⚓ FASE ${S.phase+1} DIMULAI!`,'');
+    if(S.phase===2) setTimeout(()=>toast('⚡ PENGKHIANAT TERUNGKAP! Cek berkas YASMIN & JUSTIN!','zonk'),2000);
+    window.scrollTo(0,0);
+  }
+}
+
+// ══════════════════════════════════════════════════
+// MODAL / CASE VIEW
+// ══════════════════════════════════════════════════
+let modalCI=null;
+
+function openCase(ci){
+  modalCI=ci;
+  const c=CASES[ci],z=c.isZonk;
+  const locOk=S.locUnlocked[ci];
+  const complete=caseComplete(ci);
+
+  // Slots
+  const slots=c.clues.map((cl,li)=>{
+    const ok=isSolved(ci,li);
+    return `<div class="slot ${ok?'solved':''}" id="sl-${ci}-${li}">
+      <span class="slot-i">${li+1}</span>
+      <span class="slot-c">${ok?cl.letter:'?'}</span>
+    </div>`;
+  }).join('');
+
+  // Clues (locked if loc not unlocked)
+  const cluesHtml=c.clues.map((cl,li)=>{
+    const ok=isSolved(ci,li);
+    return `
+    <div class="clue ${ok?'solved-c':''}${!locOk&&!ok?' locked-c':''}" id="cl-${ci}-${li}">
+      <div class="cl-top">
+        <div class="cl-badge">HURUF ${li+1}</div>
+        <div class="cl-title">${cl.title}</div>
+      </div>
+      <div class="cl-body">
+        <div class="cl-ctx">${cl.ctx}</div>
+        <div class="cl-q">❓ ${cl.q}</div>
+      </div>
+      <div class="cl-foot">
+        <div class="ans-row">
+          <div class="ans-lbl">JAWABAN (1 huruf):</div>
+          <input type="text" class="letter-inp" id="li-${ci}-${li}" maxlength="1"
+            ${ok?`disabled value="${cl.letter}"`:''}
+            oninput="this.value=this.value.toUpperCase()"
+            onkeydown="if(event.key==='Enter')checkLetter(${ci},${li})"
+            autocomplete="off"
+          />
+          ${ok?'':`<button class="check-btn" onclick="checkLetter(${ci},${li})">CEK ▸</button>`}
+        </div>
+        <span class="hint-tog" onclick="toggleHint(${ci},${li})">⚑ petunjuk darurat</span>
+        <div class="hint-txt" id="ht-${ci}-${li}">${cl.hint}</div>
+        <div class="fb ${ok?z?'zonkok':'ok':''}" id="fb-${ci}-${li}">${ok?`✓ HURUF ${li+1} TERKUNCI`:''}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const locStatusHtml=locOk
+    ?`<div class="lb-status lb-ok${z?' zonkok':''}">✓ KODE LOKASI DITERIMA — TEKA-TEKI TERBUKA</div>`
+    :`<div class="loc-input-row">
+        <input type="text" class="loc-inp" id="locInp-${ci}" maxlength="6" placeholder="HVL___"
+          oninput="this.value=this.value.toUpperCase()"
+          onkeydown="if(event.key==='Enter')checkLoc(${ci})"
+          autocomplete="off"
+        />
+        <button class="loc-btn" onclick="checkLoc(${ci})">MASUKKAN ▸</button>
+      </div>
+      <div class="lb-status" id="locSt-${ci}"></div>`;
+
+  const nameDisp=z?'? ? ? ? (SHADOW GRID)':buildName(ci);
+
+  document.getElementById('modalContent').innerHTML=`
+  <div class="parch ${z?'zonk':'normal'}">
+  <div class="pi">
+    <div class="parch-flag">
+      <div class="parch-seal">${c.icon}</div>
+      <div class="parch-class">${z?'⚡ SHADOW GRID':'☠ MISI RAHASIA'}</div>
+    </div>
+    <hr class="phr1"><hr class="phr2">
+    <div class="parch-meta">
+      <span>KRU #${ci+1}: ${PARTICIPANTS[ci]}</span>
+      <span>${RANKS[ci]}</span>
+      <span>FASE ${c.phase}</span>
+      <span>${z?'SHADOW GRID':complete?'SELESAI':'AKTIF'}</span>
+    </div>
+    <div class="parch-title">${c.title}</div>
+    <div class="ptags">${c.tags.map(t=>`<span class="ptag pt-${t.c||'default'}">${t.t}</span>`).join('')}</div>
+    <div class="scenario">${c.scenario}</div>
+
+    ${!z?`<div style="font-size:10px;letter-spacing:2px;font-family:'Bebas Neue',sans-serif;color:var(--amber);margin-bottom:6px;">⚓ KOLABORASI:</div>
+    <div style="font-size:11.5px;color:rgba(${z?'220,140,200':'138,101,53'},0.8);font-style:italic;border-left:2px solid rgba(${z?'208,32,160':'192,120,8'},0.4);padding:6px 10px;margin-bottom:18px;">${c.collab}</div>`:''}
+
+    <div class="sec-lbl">🗺 TEKA-TEKI LOKASI — PERGI KE TEMPAT INI</div>
+    <div class="loc-box">
+      <div class="lb-label">MASUKKAN KODE YANG DITEMUKAN DI LOKASI</div>
+      <div class="lb-riddle">${c.locationRiddle}</div>
+      ${locStatusHtml}
+    </div>
+
+    <div class="sec-lbl">🔑 HURUF-HURUF KUNCI</div>
+    <div class="slots-row">${slots}</div>
+
+    <div class="sec-lbl">⚡ TEKA-TEKI FISIKA ELEKTRO</div>
+    <div class="clues">${cluesHtml}</div>
+
+    <div class="sec-lbl">☠ NAMA ASISTEN LAB</div>
+    <div class="final-box">
+      <div class="final-lbl">NAMA ASISTEN LAB YANG TERLIBAT</div>
+      <div class="final-name" id="fn-${ci}">${nameDisp}</div>
+      <div class="stamp ${complete?'show':''}" id="st-${ci}">${z?'⚡ SHADOW GRID — ZONK!':'☠ IDENTITAS TERKUNCI'}</div>
+    </div>
+  </div>
+  </div>
+  `;
+
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow='';
+  modalCI=null;
+  buildPhase(S.phase);
+}
+
+function checkLoc(ci){
+  const inp=document.getElementById(`locInp-${ci}`);
+  const st=document.getElementById(`locSt-${ci}`);
+  const val=(inp.value||'').trim().toUpperCase();
+  if(!val) return;
+
+  if(val===CASES[ci].locationCode){
+    S.locUnlocked[ci]=true;
+    inp.disabled=true;
+    const btn=inp.parentElement.querySelector('.loc-btn');
+    if(btn) btn.remove();
+    if(st){ st.textContent='✓ KODE LOKASI DITERIMA — TEKA-TEKI TERBUKA'; st.className='lb-status lb-ok'; }
+    // Unlock all clue cards
+    CASES[ci].clues.forEach((_,li)=>{
+      const cl=document.getElementById(`cl-${ci}-${li}`);
+      if(cl) cl.classList.remove('locked-c');
+    });
+    toast('🗺 LOKASI DITEMUKAN! Teka-teki sekarang terbuka!','ok');
+  } else {
+    if(st){ st.textContent='✗ KODE SALAH. Pergi ke lokasi yang benar!'; st.className='lb-status lb-err'; }
+    inp.classList.add('shake');
+    inp.addEventListener('animationend',()=>inp.classList.remove('shake'),{once:true});
+    inp.value='';
+    inp.focus();
+    toast('✗ Kode salah. Periksa kembali lokasi yang dituju!','err');
+  }
+}
+
+function toggleHint(ci,li){
+  document.getElementById(`ht-${ci}-${li}`).classList.toggle('open');
+}
+
+function checkLetter(ci,li){
+  const c=CASES[ci],cl=c.clues[li];
+  const inp=document.getElementById(`li-${ci}-${li}`);
+  const fb=document.getElementById(`fb-${ci}-${li}`);
+  const val=(inp.value||'').trim().toUpperCase();
+  if(!val) return;
+
+  if(val===cl.letter){
+    S.progress[ci][li]=true;
+    inp.disabled=true;
+    const btn=inp.parentElement.querySelector('.check-btn');
+    if(btn) btn.remove();
+    fb.textContent=`✓ HURUF ${li+1} TERKUNCI`;
+    fb.className=`fb ${c.isZonk?'zonkok':'ok'}`;
+    document.getElementById(`cl-${ci}-${li}`).classList.add('solved-c');
+    const sl=document.getElementById(`sl-${ci}-${li}`);
+    if(sl){sl.classList.add('solved','pop');sl.querySelector('.slot-c').textContent=cl.letter;}
+    const fn=document.getElementById(`fn-${ci}`);
+    if(fn) fn.textContent=c.isZonk?'? ? ? ? (SHADOW GRID)':buildName(ci);
+    if(caseComplete(ci)){
+      setTimeout(()=>{
+        const st=document.getElementById(`st-${ci}`);
+        if(st) st.classList.add('show');
+        if(c.isZonk){
+          toast(`⚡ ZONK! ${PARTICIPANTS[ci]} membawa PETA PALSU dari SHADOW GRID!`,'zonk');
+        } else {
+          toast(`☠ KRISTAL BEBAS! ${PARTICIPANTS[ci]} menemukan: ${c.answerName}!`,'ok');
+        }
+      },400);
+    }
+  } else {
+    fb.textContent='✗ SALAH. Analisis ulang. Gunakan petunjuk jika perlu!';
+    fb.className='fb err';
+    inp.classList.add('shake');
+    inp.addEventListener('animationend',()=>inp.classList.remove('shake'),{once:true});
+    inp.value=''; inp.focus();
+  }
+}
+
+// ══════════════════════════════════════════════════
+// VICTORY
+// ══════════════════════════════════════════════════
+function triggerVictory(){
+  clearInterval(S.timerInt);
+  closeModal();
+  showScreen('victory');
+
+  document.getElementById('vBoard').innerHTML=
+    `<div class="sb-head">☠ HASIL AKHIR OPERASI THUNDERVOLT ☠</div>`+
+    CASES.map((c,i)=>{
+      const done=caseComplete(i),z=c.isZonk;
+      return `<div class="sb-row">
+        <div class="sb-agent">#${i+1} ${PARTICIPANTS[i]}</div>
+        <div class="sb-ans">${z?'⚡ ZONK':done?c.answerName:'(belum selesai)'}</div>
+        <div class="sb-st ${z?'sb-zonk':done?'sb-ok':'sb-miss'}">${z?'SHADOW GRID':done?'✓':'-'}</div>
+      </div>`;
+    }).join('');
+
+  document.getElementById('vStory').innerHTML=`
+    <strong>S.S. HVL Thundervolt berhasil diselamatkan!</strong><br><br>
+    Kristal-kristal energi yang tersebar di seluruh penjuru <em>Departemen Teknik Elektro ITS</em> —
+    dari <strong>Sekretariat Himpunan</strong> hingga <strong>Parkiran depan Lab Kontrol Otomasi</strong> — 
+    berhasil dikumpulkan. Nama-nama para penjaga kristal telah terungkap:
+    <strong>Marcello, Maylina, Bramantio, Haikal, Satryo, Daffa, Mifa, Akmal, dan Delia.</strong><br><br>
+    <strong>⚡ DUA PENGKHIANAT SHADOW GRID TERTANGKAP:</strong><br>
+    <em>Yasmin Athira Salsabila</em> mendapat peta yang mengarah ke Depan Ruang Capstone —
+    namun kode yang tertempel di sana adalah kode jebakan. Nama yang tersusun: <strong>ZONK</strong>.<br>
+    <em>Justin Issac Siregar</em> mendapat peta yang mengarah ke Parkiran depan Lab Kontrol —
+    namun kisahnya sama: <strong>ZONK total dari SHADOW GRID.</strong><br><br>
+    <strong>Terima kasih telah berlayar bersama HVL Pirates — Teknik Elektro ITS! ⚡☠</strong>
+  `;
+}
+
+// ══════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+let toastT;
+function toast(msg,type=''){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.className=`show ${type}`;
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>el.classList.remove('show'),4500);
+}
+
+// ══════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════
+buildIntroGrid();
+
+
+// ══════════════════════════════════════════════════
+// ☠ PWA ENGINE
+// ══════════════════════════════════════════════════
+
+/* ── Service Worker Registration ── */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => {
+        console.log('☠ HVL Pirates SW registered:', reg.scope);
+
+        // Detect update available
+        reg.addEventListener('updatefound', () => {
+          const newSW = reg.installing;
+          newSW.addEventListener('statechange', () => {
+            if (newSW.state === 'installed' && navigator.serviceWorker.controller) {
+              window._pendingSW = newSW;
+              document.getElementById('updateBanner').style.display = 'block';
+            }
+          });
+        });
+      })
+      .catch(err => console.warn('SW registration failed:', err));
+
+    // Reload when new SW takes control
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!refreshing) { refreshing = true; location.reload(); }
+    });
+  });
+}
+
+function applyUpdate() {
+  if (window._pendingSW) {
+    window._pendingSW.postMessage({ type: 'SKIP_WAITING' });
+  }
+  document.getElementById('updateBanner').style.display = 'none';
+}
+
+/* ── Install Prompt ── */
+let _installPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  _installPrompt = e;
+  // Show after 5s if not already installed
+  setTimeout(() => {
+    if (_installPrompt) {
+      const b = document.getElementById('installBanner');
+      b.style.display = 'flex';
+    }
+  }, 5000);
+});
+
+function doInstall() {
+  if (!_installPrompt) return;
+  _installPrompt.prompt();
+  _installPrompt.userChoice.then(r => {
+    if (r.outcome === 'accepted') {
+      console.log('☠ HVL Pirates installed!');
+      toast('⚓ Game berhasil dipasang di homescreen!', 'ok');
+    }
+    _installPrompt = null;
+    document.getElementById('installBanner').style.display = 'none';
+  });
+}
+
+function dismissInstall() {
+  document.getElementById('installBanner').style.display = 'none';
+  _installPrompt = null;
+}
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBanner').style.display = 'none';
+  toast('⚓ HVL Pirates terpasang!', 'ok');
+});
+
+/* ── Online / Offline indicator ── */
+function updateOnlineStatus() {
+  if (!navigator.onLine) {
+    toast('⚓ Mode Offline — Progress tersimpan lokal', '');
+  }
+}
+window.addEventListener('offline', () => toast('⚠ Koneksi terputus — Mode offline aktif', 'err'));
+window.addEventListener('online',  () => toast('⚡ Koneksi kembali!', 'ok'));
+
+/* ══════════════════════════════════════════════════
+   LOCALSTORAGE SAVE / LOAD SYSTEM
+   Simpan: phase, progress, locUnlocked, totalSec, victory
+   ══════════════════════════════════════════════════ */
+const LS_KEY = 'hvl-pirates-save-v1';
+
+function saveState() {
+  try {
+    const save = {
+      phase: S.phase,
+      totalSec: S.totalSec,
+      victory: S.victory,
+      locUnlocked: S.locUnlocked,
+      progress: S.progress,
+      savedAt: Date.now()
+    };
+    localStorage.setItem(LS_KEY, JSON.stringify(save));
+  } catch(e) { console.warn('Save failed:', e); }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return false;
+    const save = JSON.parse(raw);
+
+    // Validate save is from today (same game session by checking keys)
+    if (typeof save.phase !== 'number') return false;
+
+    S.phase = save.phase;
+    S.totalSec = save.totalSec;
+    S.victory = save.victory || false;
+    // Restore locUnlocked
+    Object.keys(save.locUnlocked || {}).forEach(k => {
+      S.locUnlocked[k] = save.locUnlocked[k];
+    });
+    // Restore progress
+    Object.keys(save.progress || {}).forEach(ci => {
+      if (!S.progress[ci]) S.progress[ci] = {};
+      Object.keys(save.progress[ci] || {}).forEach(li => {
+        S.progress[ci][li] = save.progress[ci][li];
+      });
+    });
+
+    const ago = Math.round((Date.now() - (save.savedAt || 0)) / 60000);
+    console.log(`☠ HVL Pirates: Save loaded (${ago} min ago)`);
+    return true;
+  } catch(e) {
+    console.warn('Load failed:', e);
+    return false;
+  }
+}
+
+function resetState() {
+  if (!confirm('⚠ Reset semua progress? Ini tidak bisa dibatalkan!')) return;
+  localStorage.removeItem(LS_KEY);
+  location.reload();
+}
+
+/* ── Auto-save every 15 seconds & on key events ── */
+setInterval(saveState, 15000);
+
+/* ── Hook saveState into game actions ── */
+const _origCheckLetter = checkLetter;
+checkLetter = function(ci, li) {
+  _origCheckLetter(ci, li);
+  saveState();
+};
+
+const _origCheckLoc = checkLoc;
+checkLoc = function(ci) {
+  _origCheckLoc(ci);
+  saveState();
+};
+
+const _origNextPhase = nextPhase;
+nextPhase = function() {
+  _origNextPhase();
+  saveState();
+};
+
+const _origStartGame = startGame;
+startGame = function() {
+  _origStartGame();
+  saveState();
+};
+
+/* ── Load on startup ── */
+(function initPWA() {
+  const hasSave = loadState();
+
+  if (hasSave && S.phase > 0) {
+    // Resume screen — show resume option
+    showResumePrompt();
+  } else if (hasSave && S.victory) {
+    // Victory already achieved
+    setTimeout(triggerVictory, 200);
+  }
+})();
+
+function showResumePrompt() {
+  // Inject resume banner into intro screen
+  const intro = document.getElementById('intro');
+  const existing = document.getElementById('resumeBanner');
+  if (existing) return;
+
+  const banner = document.createElement('div');
+  banner.id = 'resumeBanner';
+  banner.style.cssText = `
+    position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+    z-index:4000;width:90%;max-width:420px;
+    background:linear-gradient(135deg,rgba(28,16,5,0.99),rgba(10,21,32,0.99));
+    border:2px solid rgba(212,160,18,0.6);border-top:4px solid #d4a012;
+    padding:28px 24px;text-align:center;
+    box-shadow:0 20px 60px rgba(0,0,0,0.8);
+  `;
+  const timeLeft = new Date(S.totalSec * 1000).toISOString().substr(11, 8);
+  const crystals = CASES.filter((c,i) => !c.isZonk && caseComplete(i)).length;
+
+  banner.innerHTML = `
+    <div style="font-size:48px;margin-bottom:12px;filter:drop-shadow(0 0 20px rgba(212,160,18,0.4))">☠</div>
+    <div style="font-family:Bebas Neue,sans-serif;font-size:9px;letter-spacing:5px;color:#00e5ff;margin-bottom:8px;">PROGRESS DITEMUKAN</div>
+    <div style="font-family:'Pirata One',serif;font-size:26px;color:#f0c030;letter-spacing:2px;margin-bottom:16px;">Lanjutkan Misi?</div>
+    <div style="font-size:12px;color:#e8d8b0;line-height:1.8;margin-bottom:20px;border:1px solid rgba(212,160,18,0.2);padding:12px;">
+      <strong style="color:#d4a012">Fase ${S.phase + 1}</strong> · 
+      <strong style="color:#00e5ff">${crystals}/9 Kristal</strong> · 
+      <strong style="color:#f0c030">Sisa ${timeLeft}</strong>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button onclick="resumeGame()" style="font-family:Bebas Neue,sans-serif;letter-spacing:2px;font-size:14px;
+        background:linear-gradient(135deg,#7a2e0a,#902010);color:#f0c030;
+        border:2px solid #d4a012;padding:12px 24px;cursor:pointer;min-width:120px;">
+        ⚓ LANJUTKAN
+      </button>
+      <button onclick="resetState()" style="font-family:Bebas Neue,sans-serif;letter-spacing:2px;font-size:12px;
+        background:transparent;color:rgba(138,101,53,0.7);
+        border:1px solid rgba(138,101,53,0.3);padding:12px 16px;cursor:pointer;">
+        ✕ MULAI BARU
+      </button>
+    </div>
+  `;
+  document.body.appendChild(banner);
+}
+
+function resumeGame() {
+  const banner = document.getElementById('resumeBanner');
+  if (banner) banner.remove();
+  showScreen('phase');
+  document.getElementById('hud').classList.add('show');
+  buildPhase(S.phase);
+  startTimer();
+  toast(`⚓ Misi dilanjutkan — Fase ${S.phase + 1}!`, '');
+}
+
+</script>
+
+<!-- ═══ PWA INSTALL BANNER ═══ -->
+<div id="installBanner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:3000;
+  background:linear-gradient(135deg,rgba(28,16,5,0.98),rgba(10,21,32,0.98));
+  border-top:2px solid rgba(212,160,18,0.5);padding:14px 16px;
+  display:none;align-items:center;gap:12px;flex-wrap:wrap;
+  box-shadow:0 -8px 30px rgba(0,0,0,0.6);">
+  <div style="flex:1;min-width:200px;">
+    <div style="font-family:Bebas Neue,sans-serif;font-size:11px;letter-spacing:3px;color:#d4a012;margin-bottom:3px;">⚓ INSTALL GAME</div>
+    <div style="font-size:11px;color:#e8d8b0;line-height:1.5;">Pasang di homescreen untuk main offline & simpan progress otomatis!</div>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <button onclick="doInstall()" style="font-family:Bebas Neue,sans-serif;letter-spacing:2px;font-size:13px;
+      background:linear-gradient(135deg,#7a2e0a,#902010);color:#f0c030;
+      border:2px solid #d4a012;padding:10px 20px;cursor:pointer;">⚓ PASANG</button>
+    <button onclick="dismissInstall()" style="font-family:Bebas Neue,sans-serif;letter-spacing:2px;font-size:11px;
+      background:transparent;color:rgba(138,101,53,0.7);
+      border:1px solid rgba(138,101,53,0.3);padding:10px 14px;cursor:pointer;">NANTI</button>
+  </div>
+</div>
+
+<!-- ═══ UPDATE TOAST ═══ -->
+<div id="updateBanner" style="display:none;position:fixed;top:55px;right:12px;z-index:3000;
+  background:rgba(13,90,138,0.97);border:1px solid rgba(0,229,255,0.5);
+  padding:10px 14px;font-family:Bebas Neue,sans-serif;letter-spacing:2px;font-size:11px;color:#00e5ff;
+  cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,0.5);" onclick="applyUpdate()">
+  ⚡ UPDATE TERSEDIA — KETUK UNTUK RELOAD
+</div>
+
+</body>
+</html>
